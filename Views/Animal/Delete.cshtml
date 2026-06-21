@@ -1,0 +1,50 @@
+@model BarinakYonetimSistemi.Models.Animal
+
+@{
+    ViewData["Title"] = "Hayvan Kaydını Sil";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="mb-3">
+            <a asp-action="Index" class="btn btn-link text-primary p-0">&larr; Listeye Geri Dön</a>
+        </div>
+        
+        <div class="card shadow-md border-0" style="border-radius: var(--radius-lg); overflow: hidden;">
+            <div class="bg-danger text-white p-4 text-center">
+                <span class="fs-1">⚠️</span>
+                <h3 class="fw-bold mt-2">Kaydı Silmek İstediğinize Emin Misiniz?</h3>
+                <p class="mb-0 text-white-50">Bu işlem geri alınamaz ve bu hayvana ait tüm sahiplenme başvuruları silinecektir.</p>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="text-center mb-4">
+                    <img src="@Model.ImageUrl" class="rounded-circle" style="width: 120px; height: 120px; object-fit: cover; border: 4px solid var(--gray-200);" alt="@Model.Name" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500&q=80'">
+                    <h4 class="fw-bold mt-3">@Model.Name</h4>
+                    <span class="text-muted">@Model.Species - @Model.Breed (@Model.Age Yaş)</span>
+                </div>
+
+                <div class="list-group list-group-flush mb-4">
+                    <div class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Sağlık Durumu</span>
+                        <strong class="text-danger">@Model.HealthStatus</strong>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Sahiplendirme Durumu</span>
+                        <strong>@Model.AdoptionStatus</strong>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between">
+                        <span class="text-muted">Açıklama</span>
+                        <span class="text-end text-muted small" style="max-width: 250px;">@Model.Description</span>
+                    </div>
+                </div>
+
+                <form asp-action="Delete" method="post" class="d-flex gap-2">
+                    <input type="hidden" asp-for="Id" />
+                    <button type="submit" class="btn btn-custom btn-custom-danger flex-grow-1 py-3 text-center">Evet, Kalıcı Olarak Sil</button>
+                    <a asp-action="Index" class="btn btn-custom btn-custom-secondary px-4 py-3">İptal</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

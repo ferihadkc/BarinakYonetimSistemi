@@ -1,0 +1,115 @@
+@model IEnumerable<BarinakYonetimSistemi.Models.AdoptionRequest>
+
+@{
+    ViewData["Title"] = "Sahiplenme Talepleri";
+}
+
+<div class="row align-items-center mb-4">
+    <div class="col">
+        <h2 class="fw-bold mb-0">📄 Sahiplenme Başvuruları</h2>
+        <p class="text-muted mb-0">Barınak sakinlerimiz için yapılan sahiplenme talepleri listesi</p>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-4" style="border-radius: var(--radius-md);">
+        Sistemde kayıtlı herhangi bir sahiplenme başvurusu bulunmamaktadır.
+    </div>
+}
+else
+{
+    <div class="table-custom-wrapper">
+        <div class="table-responsive">
+            <table class="table table-custom table-hover">
+                <thead>
+                    <tr>
+                        <th>Hayvan Bilgisi</th>
+                        <th>Başvuran Ad Soyad</th>
+                        <th>İletişim Bilgileri</th>
+                        <th>Başvuru Tarihi</th>
+                        <th>Durum</th>
+                        <th>Başvuru Notları</th>
+                        <th class="text-end" style="min-width: 200px;">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var request in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (request.Animal != null)
+                                {
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="@request.Animal.ImageUrl" class="rounded-circle" style="width: 45px; height: 45px; object-fit: cover; border: 2px solid var(--gray-200);" alt="@request.Animal.Name" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500&q=80'">
+                                        <div>
+                                            <a asp-action="Details" asp-route-id="@request.AnimalId" class="fw-bold text-primary text-decoration-none">
+                                                @request.Animal.Name
+                                            </a>
+                                            <span class="d-block small text-muted">@request.Animal.Species - @request.Animal.Breed</span>
+                                        </div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-danger fw-bold">Bilinmeyen Sakin</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="fw-bold">@request.RequesterName</span>
+                            </td>
+                            <td>
+                                <span class="d-block small">📧 @request.RequesterEmail</span>
+                                <span class="d-block small">📞 @request.RequesterPhone</span>
+                            </td>
+                            <td>
+                                <span class="small text-muted">@request.RequestDate.ToString("dd.MM.yyyy HH:mm")</span>
+                            </td>
+                            <td>
+                                @if (request.Status == "Beklemede")
+                                {
+                                    <span class="badge badge-custom badge-adopt-beklemede">Beklemede</span>
+                                }
+                                else if (request.Status == "Onaylandı")
+                                {
+                                    <span class="badge badge-custom badge-health-saglikli">Onaylandı</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-custom badge-health-kritik">Reddedildi</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="small text-muted text-wrap d-inline-block" style="max-width: 200px;">
+                                    @(string.IsNullOrWhiteSpace(request.Notes) ? "-" : request.Notes)
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                @if (request.Status == "Beklemede")
+                                {
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <!-- Approve Action Form -->
+                                        <form asp-action="ApproveRequest" asp-route-id="@request.Id" method="post" onsubmit="return confirm('Bu sahiplenme talebini onaylamak istediğinize emin misiniz?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-custom btn-custom-success">Onayla</button>
+                                        </form>
+
+                                        <!-- Reject Action Form -->
+                                        <form asp-action="RejectRequest" asp-route-id="@request.Id" method="post" onsubmit="return confirm('Bu sahiplenme talebini reddetmek istediğinize emin misiniz?');">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-custom btn-custom-danger">Reddet</button>
+                                        </form>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="small text-muted">İşlem tamamlandı</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

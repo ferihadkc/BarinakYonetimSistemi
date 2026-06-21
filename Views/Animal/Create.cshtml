@@ -1,0 +1,100 @@
+@model BarinakYonetimSistemi.Models.Animal
+
+@{
+    ViewData["Title"] = "Yeni Hayvan Kaydı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <a asp-action="Index" class="btn btn-link text-primary p-0">&larr; Listeye Geri Dön</a>
+        </div>
+        
+        <div class="form-card">
+            <h2 class="fw-bold mb-2">🐾 Yeni Hayvan Kaydı Oluştur</h2>
+            <p class="text-muted mb-4">Lütfen hayvanın bilgilerini eksiksiz ve doğru bir şekilde doldurun.</p>
+            
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                
+                <div class="row">
+                    <div class="col-md-6 form-group-custom">
+                        <label asp-for="Name" class="form-label-custom"></label>
+                        <input asp-for="Name" class="form-control form-control-custom" placeholder="Örn. Pamuk, Karabaş" />
+                        <span asp-validation-for="Name" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="col-md-6 form-group-custom">
+                        <label asp-for="Species" class="form-label-custom"></label>
+                        <select asp-for="Species" class="form-select form-control-custom">
+                            <option value="">-- Tür Seçin --</option>
+                            <option value="Köpek">Köpek</option>
+                            <option value="Kedi">Kedi</option>
+                            <option value="Kuş">Kuş</option>
+                            <option value="Tavşan">Tavşan</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                        <span asp-validation-for="Species" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group-custom">
+                        <label asp-for="Breed" class="form-label-custom"></label>
+                        <input asp-for="Breed" class="form-control form-control-custom" placeholder="Örn. Van Kedisi, Golden Retriever" />
+                        <span asp-validation-for="Breed" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="col-md-6 form-group-custom">
+                        <label asp-for="Age" class="form-label-custom"></label>
+                        <input asp-for="Age" type="number" min="0" class="form-control form-control-custom" placeholder="Örn. 2" />
+                        <span asp-validation-for="Age" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 form-group-custom">
+                        <label asp-for="HealthStatus" class="form-label-custom"></label>
+                        <select asp-for="HealthStatus" class="form-select form-control-custom">
+                            <option value="Sağlıklı">Sağlıklı</option>
+                            <option value="Tedavi Altında">Tedavi Altında</option>
+                            <option value="Kritik">Kritik</option>
+                        </select>
+                        <span asp-validation-for="HealthStatus" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="col-md-6 form-group-custom">
+                        <label asp-for="AdoptionStatus" class="form-label-custom"></label>
+                        <select asp-for="AdoptionStatus" class="form-select form-control-custom">
+                            <option value="Sahiplendirilebilir">Sahiplendirilebilir</option>
+                            <option value="Beklemede">Beklemede</option>
+                            <option value="Sahiplendirildi">Sahiplendirildi</option>
+                        </select>
+                        <span asp-validation-for="AdoptionStatus" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="form-group-custom">
+                    <label asp-for="ImageUrl" class="form-label-custom"></label>
+                    <input asp-for="ImageUrl" class="form-control form-control-custom" placeholder="https://example.com/image.jpg veya /images/default.jpg" value="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500&q=80" />
+                    <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                </div>
+
+                <div class="form-group-custom">
+                    <label asp-for="Description" class="form-label-custom"></label>
+                    <textarea asp-for="Description" rows="4" class="form-control form-control-custom" placeholder="Hayvanın genel mizacı, aşı durumları ve barınaktaki süreci hakkında bilgi verin..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-custom btn-custom-primary px-4">Kaydet</button>
+                    <a asp-action="Index" class="btn btn-custom btn-custom-secondary px-4">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

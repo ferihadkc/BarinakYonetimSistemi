@@ -1,0 +1,36 @@
+# Build sonuçları
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+build/
+bld/
+
+# Visual Studio kullanıcı dosyaları
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+
+# Veritabanı dosyaları
+*.mdf
+*.ldf
+*.ndf
+
+# Yerel ayar / gizli bilgiler (gerekirse açın)
+# appsettings.Development.json
+
+# Loglar
+[Ll]ogs/
+*.log
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# NuGet
+*.nupkg
+packages/

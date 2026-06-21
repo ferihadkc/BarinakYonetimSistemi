@@ -1,0 +1,147 @@
+@model IEnumerable<BarinakYonetimSistemi.Models.Animal>
+
+@{
+    ViewData["Title"] = "Barınak Sakinlerimiz";
+}
+
+<div class="row align-items-center mb-4">
+    <div class="col-md-6">
+        <h2 class="mb-0 fw-bold">🐾 Barınak Sakinlerimiz</h2>
+        <p class="text-muted mb-0">Barınağımızda kalan tüm sevimli dostlarımızın listesi</p>
+    </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <a asp-action="Create" class="btn btn-custom btn-custom-primary">
+            <span>+</span> Yeni Hayvan Kaydı Ekle
+        </a>
+    </div>
+</div>
+
+<!-- Arama ve Filtreleme Formu -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="p-3 bg-white rounded-3 shadow-sm border border-light">
+            <form asp-action="Index" method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label-custom small text-muted">İsim veya Cins Ara</label>
+                    <input type="text" name="searchString" value="@ViewBag.SearchString" class="form-control form-control-custom" placeholder="Örn: Pamuk, Golden..." />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-custom small text-muted">Tür Filtresi</label>
+                    <select name="species" class="form-select form-control-custom">
+                        <option value="">Tüm Türler</option>
+                        @if (ViewBag.SpeciesList != null)
+                        {
+                            foreach (var s in ViewBag.SpeciesList)
+                            {
+                                if (s == ViewBag.SelectedSpecies)
+                                {
+                                    <option value="@s" selected>@s</option>
+                                }
+                                else
+                                {
+                                    <option value="@s">@s</option>
+                                }
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label-custom small text-muted">Sağlık Durumu</label>
+                    <select name="healthStatus" class="form-select form-control-custom">
+                        <option value="">Tüm Durumlar</option>
+                        @foreach (var status in new[] { "Sağlıklı", "Tedavi Altında", "Kritik" })
+                        {
+                            if (status == ViewBag.SelectedHealthStatus)
+                            {
+                                <option value="@status" selected>@status</option>
+                            }
+                            else
+                            {
+                                <option value="@status">@status</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-custom btn-custom-primary w-100 text-center">Filtrele</button>
+                    <a asp-action="Index" class="btn btn-custom btn-custom-secondary px-3 text-center" title="Filtreleri Temizle">🔄</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info text-center py-4" style="border-radius: var(--radius-md);">
+        <h5>Aradığınız kriterlere uygun kayıt bulunamadı.</h5>
+        <p class="mb-0 text-muted">Arama terimini değiştirebilir veya arama filtresini sıfırlayabilirsiniz.</p>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-sm-6 col-md-4 col-lg-3">
+                <div class="animal-card">
+                    <div class="animal-img-wrapper">
+                        <img src="@item.ImageUrl" class="animal-img" alt="@item.Name" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500&q=80'">
+                        <div class="badge-overlay-container">
+                            <!-- Health Status Badge -->
+                            <span class="badge badge-custom badge-health-@item.HealthStatus.ToLower().Replace(" ", "").Replace("ı","i").Replace("ğ","g").Replace("ü","u")">
+                                @item.HealthStatus
+                            </span>
+                            
+                            <!-- Adoption Status Badge -->
+                            <span class="badge badge-custom badge-adopt-@item.AdoptionStatus.ToLower().Replace(" ", "").Replace("ı","i").Replace("ğ","g").Replace("ü","u")">
+                                @item.AdoptionStatus
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="animal-card-body">
+                        <div class="animal-card-title">
+                            <span>@item.Name</span>
+                        </div>
+                        
+                        <div class="animal-card-meta">
+                            <span>@item.Species</span>
+                            <span>@item.Breed</span>
+                            <span>@item.Age Yaş</span>
+                        </div>
+                        
+                        <p class="animal-card-desc">@item.Description</p>
+                        
+                        <div class="d-flex flex-column gap-2 mt-auto pt-3 border-top">
+                            <div class="d-flex gap-2">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-custom btn-custom-primary flex-grow-1 text-center">Detaylar</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-custom btn-custom-secondary" title="Düzenle">✏️</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-custom btn-custom-danger" title="Sil">🗑️</a>
+                            </div>
+
+                            @if (string.Equals(item.HealthStatus, "Kritik", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <button class="btn btn-sm btn-custom btn-secondary w-100 text-center" disabled style="opacity: 0.65; cursor: not-allowed;" title="Sağlık durumu kritik olan hayvanlar sahiplendirilemez.">
+                                    🚫 Sahiplendirilemez (Kritik)
+                                </button>
+                            }
+                            else if (string.Equals(item.AdoptionStatus, "Sahiplendirildi", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <button class="btn btn-sm btn-custom btn-secondary w-100 text-center" disabled style="opacity: 0.65; cursor: not-allowed;">
+                                    ❤️ Sahiplendirildi
+                                </button>
+                            }
+                            else
+                            {
+                                <a asp-action="RequestAdoption" asp-route-id="@item.Id" class="btn btn-sm btn-custom btn-custom-success w-100 text-center">
+                                    🏡 Sahiplenme Başvurusu Yap
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

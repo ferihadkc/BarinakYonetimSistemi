@@ -1,0 +1,84 @@
+@model BarinakYonetimSistemi.Models.Animal
+
+@{
+    ViewData["Title"] = $"{Model.Name} - Detaylar";
+}
+
+<div class="mb-3">
+    <a asp-action="Index" class="btn btn-link text-primary p-0">&larr; Listeye Geri Dön</a>
+</div>
+
+<div class="details-container">
+    <div class="row g-0">
+        <div class="col-md-6 details-img-col">
+            <img src="@Model.ImageUrl" class="details-img" alt="@Model.Name" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500&q=80'">
+        </div>
+        <div class="col-md-6 details-content-col d-flex flex-column justify-content-between">
+            <div>
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h2 class="display-6 fw-bold mb-0 text-primary">@Model.Name</h2>
+                    <div class="d-flex gap-2">
+                        <span class="badge badge-custom badge-health-@Model.HealthStatus.ToLower().Replace(" ", "").Replace("ı","i").Replace("ğ","g").Replace("ü","u")">
+                            @Model.HealthStatus
+                        </span>
+                        <span class="badge badge-custom badge-adopt-@Model.AdoptionStatus.ToLower().Replace(" ", "").Replace("ı","i").Replace("ğ","g").Replace("ü","u")">
+                            @Model.AdoptionStatus
+                        </span>
+                    </div>
+                </div>
+
+                <div class="row bg-light rounded-3 p-3 mb-4 g-2">
+                    <div class="col-4 text-center border-end">
+                        <small class="text-muted d-block">Türü</small>
+                        <strong class="fs-6">@Model.Species</strong>
+                    </div>
+                    <div class="col-4 text-center border-end">
+                        <small class="text-muted d-block">Irkı / Cinsi</small>
+                        <strong class="fs-6 text-truncate d-block px-1">@Model.Breed</strong>
+                    </div>
+                    <div class="col-4 text-center">
+                        <small class="text-muted d-block">Yaşı</small>
+                        <strong class="fs-6">@Model.Age Yaşında</strong>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-2">Açıklama ve Hikayesi</h5>
+                <p class="text-muted mb-4">
+                    @(string.IsNullOrWhiteSpace(Model.Description) 
+                        ? "Bu sevimli dostumuz hakkında henüz detaylı bir açıklama girilmemiş." 
+                        : Model.Description)
+                </p>
+            </div>
+
+            <div class="pt-4 border-top">
+                @if (string.Equals(Model.HealthStatus, "Kritik", StringComparison.OrdinalIgnoreCase))
+                {
+                    <div class="alert-critical-status">
+                        <span class="fs-4">🚨</span>
+                        <div>
+                            <strong class="d-block">Sahiplenme Engeli</strong>
+                            Sağlık durumu kritik olan hayvanlar sahiplendirilemez. Öncelikle tedavisinin tamamlanması ve hekim onayı gereklidir.
+                        </div>
+                    </div>
+                }
+                else if (string.Equals(Model.AdoptionStatus, "Sahiplendirildi", StringComparison.OrdinalIgnoreCase))
+                {
+                    <div class="alert-success-status text-center">
+                        🎉 <strong>Sahiplendirildi!</strong> Bu şanslı dostumuz artık sıcak bir yuvaya sahip.
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex gap-2 align-items-center">
+                        <a asp-action="RequestAdoption" asp-route-id="@Model.Id" class="btn btn-custom btn-custom-success flex-grow-1 py-3 text-center">
+                            🏡 Sahiplenme Talebinde Bulun
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-custom btn-custom-secondary px-4 py-3" title="Güncelle">
+                            ✏️ Düzenle
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+@model BarinakYonetimSistemi.Models.AdoptionRequest
+
+@{
+    ViewData["Title"] = $"{Model.Animal?.Name} Sahiplenme Başvurusu";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="mb-3">
+            <a asp-action="Details" asp-route-id="@Model.AnimalId" class="btn btn-link text-primary p-0">&larr; Hayvan Detayına Dön</a>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left panel: Animal Card -->
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm" style="border-radius: var(--radius-md); overflow: hidden;">
+                    <img src="@Model.Animal?.ImageUrl" class="card-img-top" style="height: 180px; object-fit: cover;" alt="@Model.Animal?.Name">
+                    <div class="card-body p-3 text-center">
+                        <h5 class="fw-bold mb-1">@Model.Animal?.Name</h5>
+                        <p class="text-muted small mb-0">@Model.Animal?.Species - @Model.Animal?.Breed</p>
+                        <span class="badge badge-custom badge-health-@Model.Animal?.HealthStatus.ToLower().Replace(" ", "").Replace("ı","i").Replace("ğ","g").Replace("ü","u") mt-2">
+                            @Model.Animal?.HealthStatus
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right panel: Form -->
+            <div class="col-md-8">
+                <div class="form-card">
+                    <h3 class="fw-bold mb-2">🏡 Sahiplenme Başvuru Formu</h3>
+                    <p class="text-muted mb-4">Lütfen iletişim bilgilerinizi giriniz. Başvurunuz incelendikten sonra barınak yetkililerimiz size geri dönüş sağlayacaktır.</p>
+
+                    <form asp-action="RequestAdoption" method="post">
+                        <input type="hidden" asp-for="AnimalId" />
+                        
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="form-group-custom">
+                            <label asp-for="RequesterName" class="form-label-custom"></label>
+                            <input asp-for="RequesterName" class="form-control form-control-custom" placeholder="Adınız Soyadınız" />
+                            <span asp-validation-for="RequesterName" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group-custom">
+                                <label asp-for="RequesterEmail" class="form-label-custom"></label>
+                                <input asp-for="RequesterEmail" type="email" class="form-control form-control-custom" placeholder="ornek@mail.com" />
+                                <span asp-validation-for="RequesterEmail" class="text-danger"></span>
+                            </div>
+                            
+                            <div class="col-md-6 form-group-custom">
+                                <label asp-for="RequesterPhone" class="form-label-custom"></label>
+                                <input asp-for="RequesterPhone" class="form-control form-control-custom" placeholder="05XX XXX XX XX" />
+                                <span asp-validation-for="RequesterPhone" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group-custom">
+                            <label asp-for="Notes" class="form-label-custom"></label>
+                            <textarea asp-for="Notes" rows="4" class="form-control form-control-custom" placeholder="Daha önce evcil hayvan beslediniz mi? Yaşam alanınız ve kendiniz hakkında kısa bilgi verin..."></textarea>
+                            <span asp-validation-for="Notes" class="text-danger"></span>
+                        </div>
+
+                        <div class="mt-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-custom btn-custom-success px-4 py-3">Başvuruyu Gönder</button>
+                            <a asp-action="Details" asp-route-id="@Model.AnimalId" class="btn btn-custom btn-custom-secondary px-4 py-3">İptal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

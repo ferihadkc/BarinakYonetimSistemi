@@ -1,0 +1,167 @@
+@{
+    ViewData["Title"] = "Barınak Kontrol Paneli";
+    var latestAnimals = ViewBag.LatestAnimals as List<BarinakYonetimSistemi.Models.Animal> ?? new List<BarinakYonetimSistemi.Models.Animal>();
+}
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="p-4 bg-white rounded-3 shadow-sm border border-light">
+            <h1 class="display-6 font-weight-bold text-primary">🐾 Barınak Yönetim Paneli</h1>
+            <p class="lead text-muted">Sahiplendirme süreçlerini ve barınak sakinlerimizin durumunu buradan izleyebilirsiniz.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard Statistics Grid -->
+<div class="dashboard-grid">
+    <!-- Card 1: Total Animals -->
+    <div class="stat-card">
+        <div class="stat-info">
+            <h5>Toplam Hayvan</h5>
+            <div class="stat-number">@ViewBag.TotalAnimals</div>
+        </div>
+        <div class="stat-icon stat-primary">
+            <span>🦮</span>
+        </div>
+    </div>
+
+    <!-- Card 2: Sahiplendirilebilir -->
+    <div class="stat-card">
+        <div class="stat-info">
+            <h5>Sahiplendirilebilir</h5>
+            <div class="stat-number">@ViewBag.AvailableAnimals</div>
+        </div>
+        <div class="stat-icon stat-success">
+            <span>🏡</span>
+        </div>
+    </div>
+
+    <!-- Card 3: Sahiplendirilenler -->
+    <div class="stat-card">
+        <div class="stat-info">
+            <h5>Sahiplendirilen</h5>
+            <div class="stat-number">@ViewBag.AdoptedAnimals</div>
+        </div>
+        <div class="stat-icon stat-primary" style="background-color: var(--gray-200); color: var(--gray-600);">
+            <span>❤️</span>
+        </div>
+    </div>
+
+    <!-- Card 4: Kritik Sağlık -->
+    <div class="stat-card">
+        <div class="stat-info">
+            <h5>Kritik Durumda</h5>
+            <div class="stat-number text-danger">@ViewBag.CriticalAnimals</div>
+        </div>
+        <div class="stat-icon stat-danger">
+            <span>🩺</span>
+        </div>
+    </div>
+
+    <!-- Card 5: Bekleyen Talepler -->
+    <div class="stat-card">
+        <div class="stat-info">
+            <h5>Bekleyen Başvuru</h5>
+            <div class="stat-number">@ViewBag.PendingRequests</div>
+        </div>
+        <div class="stat-icon stat-warning">
+            <span>📄</span>
+        </div>
+    </div>
+</div>
+
+<!-- Adoption Rate Progress Bar -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="p-4 bg-white rounded-3 shadow-sm border border-light">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="fw-bold text-dark">🏠 Yuva Bulma Başarı Oranı</span>
+                <span class="badge bg-success text-white fs-6">@ViewBag.AdoptionRate%</span>
+            </div>
+            <div class="progress" style="height: 12px; border-radius: 50px; background-color: var(--gray-200);">
+                <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" role="progressbar" style="width: @ViewBag.AdoptionRate%; border-radius: 50px;" aria-valuenow="@ViewBag.AdoptionRate" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+            <small class="text-muted d-block mt-2">Barınağımızdaki toplam canlıların sahiplendirilme başarı oranı. Hedefimiz tüm dostlarımızı sıcak bir yuvaya kavuşturmaktır!</small>
+        </div>
+    </div>
+</div>
+
+<!-- Latest Animals and Shortcuts -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="mb-0">Yeni Katılan Sakinlerimiz</h3>
+            <a asp-controller="Animal" asp-action="Index" class="btn btn-link text-primary font-weight-bold p-0">Tümünü Gör &rarr;</a>
+        </div>
+
+        @if (!latestAnimals.Any())
+        {
+            <div class="alert alert-info" style="border-radius: var(--radius-sm);">
+                Şu anda barınakta kayıtlı hayvan bulunmamaktadır.
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var animal in latestAnimals)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="animal-card">
+                            <div class="animal-img-wrapper">
+                                <img src="@animal.ImageUrl" class="animal-img" alt="@animal.Name">
+                                <div class="badge-overlay-container">
+                                    <span class="badge badge-custom badge-health-@animal.HealthStatus.ToLower().Replace(" ", "")">
+                                        @animal.HealthStatus
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="animal-card-body">
+                                <div class="animal-card-title">
+                                    <span>@animal.Name</span>
+                                </div>
+                                <div class="animal-card-meta">
+                                    <span>@animal.Species</span>
+                                    <span>@animal.Breed</span>
+                                    <span>@animal.Age Yaş</span>
+                                </div>
+                                <a asp-controller="Animal" asp-action="Details" asp-route-id="@animal.Id" class="btn btn-custom btn-custom-primary mt-auto w-100 text-center">Detaylar</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <h3 class="mb-3">Hızlı İşlemler</h3>
+        <div class="list-group shadow-sm" style="border-radius: var(--radius-md); overflow: hidden;">
+            <a asp-controller="Animal" asp-action="Create" class="list-group-item list-group-item-action py-3 d-flex align-items-center justify-content-between border-light">
+                <div>
+                    <h6 class="mb-1 fw-bold">Yeni Hayvan Ekle</h6>
+                    <small class="text-muted">Barınağa yeni kayıt girin</small>
+                </div>
+                <span class="text-primary fw-bold fs-5">+</span>
+            </a>
+            <a asp-controller="Animal" asp-action="Index" class="list-group-item list-group-item-action py-3 d-flex align-items-center justify-content-between border-light">
+                <div>
+                    <h6 class="mb-1 fw-bold">Kayıtları Yönet</h6>
+                    <small class="text-muted">Sağlık ve durum güncellemesi yapın</small>
+                </div>
+                <span class="text-primary fw-bold fs-5">⚙️</span>
+            </a>
+            <a asp-controller="Animal" asp-action="AdoptionRequests" class="list-group-item list-group-item-action py-3 d-flex align-items-center justify-content-between border-light">
+                <div>
+                    <h6 class="mb-1 fw-bold">Sahiplendirme Başvuruları</h6>
+                    <small class="text-muted">Gelen talepleri değerlendirin</small>
+                </div>
+                <span class="badge bg-warning text-dark rounded-pill">@ViewBag.PendingRequests</span>
+            </a>
+        </div>
+        
+        <div class="mt-4 p-4 bg-primary text-white rounded-3 shadow-sm">
+            <h5 class="fw-bold">Önemli İş Kuralı</h5>
+            <p class="small mb-0">Sağlık durumu <strong>Kritik</strong> olarak belirlenen hayvanların sahiplenilmesi sistem tarafından otomatik olarak engellenmektedir. Bu durumdaki dostlarımız için önce tedavi kaydı oluşturulmalıdır.</p>
+        </div>
+    </div>
+</div>
