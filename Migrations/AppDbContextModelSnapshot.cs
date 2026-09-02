@@ -73,14 +73,19 @@ namespace BarinakYonetimSistemi.Migrations
 
                     b.Property<string>("AdoptionStatus")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<int>("Age")
                         .HasColumnType("int");
 
-                    b.Property<string>("Breed")
+                    b.Property<DateTime>("BarinagaGirisTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Cinsiyet")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
 
                     b.Property<string>("Description")
                         .IsRequired()
@@ -88,21 +93,42 @@ namespace BarinakYonetimSistemi.Migrations
 
                     b.Property<string>("HealthStatus")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.Property<string>("ImageUrl")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("IrkId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Kilo")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<bool>("KisirlastirildiMi")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MikrocipNo")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
 
-                    b.Property<string>("Species")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<DateTime?>("SahiplendirilmeTarihi")
+                        .HasColumnType("datetime2");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IrkId");
+
+                    b.HasIndex("MikrocipNo")
+                        .IsUnique()
+                        .HasFilter("[MikrocipNo] IS NOT NULL");
 
                     b.ToTable("Animals", (string)null);
 
@@ -112,120 +138,300 @@ namespace BarinakYonetimSistemi.Migrations
                             Id = 1,
                             AdoptionStatus = "Sahiplendirilebilir",
                             Age = 2,
-                            Breed = "Van Kedisi",
+                            BarinagaGirisTarihi = new DateTime(2025, 3, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Cinsiyet = "Dişi",
                             Description = "Çok uysal, bembeyaz tüylü ve mavi-yeşil gözlü bir Van kedisi. İnsanlarla arası çok iyidir.",
                             HealthStatus = "Sağlıklı",
                             ImageUrl = "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&auto=format&fit=crop",
-                            Name = "Pamuk",
-                            Species = "Kedi"
+                            IrkId = 1,
+                            Kilo = 3.80m,
+                            KisirlastirildiMi = true,
+                            MikrocipNo = "TR-CHIP-000001",
+                            Name = "Pamuk"
                         },
                         new
                         {
                             Id = 2,
                             AdoptionStatus = "Sahiplendirilebilir",
                             Age = 4,
-                            Breed = "Sivas Kangalı",
+                            BarinagaGirisTarihi = new DateTime(2024, 11, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Cinsiyet = "Erkek",
                             Description = "Barınağımızın koruyucusu, iriyarı ama çocuklarla oynamayı çok seven dost canlısı bir kangal.",
                             HealthStatus = "Sağlıklı",
                             ImageUrl = "https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600&auto=format&fit=crop",
-                            Name = "Karabaş",
-                            Species = "Köpek"
+                            IrkId = 2,
+                            Kilo = 52.50m,
+                            KisirlastirildiMi = false,
+                            MikrocipNo = "TR-CHIP-000002",
+                            Name = "Karabaş"
                         },
                         new
                         {
                             Id = 3,
                             AdoptionStatus = "Sahiplendirilebilir",
                             Age = 3,
-                            Breed = "Golden Retriever",
+                            BarinagaGirisTarihi = new DateTime(2026, 1, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Cinsiyet = "Erkek",
                             Description = "Geçirdiği kaza sonrası tedavisi süren, durumu kritik olan sevimli bir Golden Retriever. Şu an sahiplendirilemez.",
                             HealthStatus = "Kritik",
                             ImageUrl = "https://images.unsplash.com/photo-1552053831-71594a27632d?w=600&auto=format&fit=crop",
-                            Name = "Şanslı",
-                            Species = "Köpek"
+                            IrkId = 3,
+                            Kilo = 28.40m,
+                            KisirlastirildiMi = true,
+                            MikrocipNo = "TR-CHIP-000003",
+                            Name = "Şanslı"
                         },
                         new
                         {
                             Id = 4,
                             AdoptionStatus = "Sahiplendirilebilir",
                             Age = 1,
-                            Breed = "British Shorthair",
+                            BarinagaGirisTarihi = new DateTime(2026, 4, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Cinsiyet = "Erkek",
                             Description = "Gri tüyleri ve sarı gözleriyle bilinen, hafif ürkek ama oyuncu bir kedi. Aşısı yapılıyor.",
                             HealthStatus = "Tedavi Altında",
                             ImageUrl = "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=600&auto=format&fit=crop",
-                            Name = "Duman",
-                            Species = "Kedi"
+                            IrkId = 4,
+                            Kilo = 4.20m,
+                            KisirlastirildiMi = false,
+                            MikrocipNo = "TR-CHIP-000004",
+                            Name = "Duman"
                         },
                         new
                         {
                             Id = 5,
                             AdoptionStatus = "Sahiplendirildi",
                             Age = 1,
-                            Breed = "Muhabbet Kuşu",
+                            BarinagaGirisTarihi = new DateTime(2025, 6, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Cinsiyet = "Dişi",
                             Description = "Konuşmaya çalışan, cıvıl cıvıl sarı-yeşil renkli çok tatlı bir muhabbet kuşu.",
                             HealthStatus = "Sağlıklı",
                             ImageUrl = "https://images.unsplash.com/photo-1522926193341-e9ffd686c60f?w=600&auto=format&fit=crop",
+                            IrkId = 5,
+                            Kilo = 0.05m,
+                            KisirlastirildiMi = false,
                             Name = "Fıstık",
-                            Species = "Kuş"
+                            SahiplendirilmeTarihi = new DateTime(2025, 9, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         },
                         new
                         {
                             Id = 6,
                             AdoptionStatus = "Sahiplendirilebilir",
                             Age = 1,
-                            Breed = "Holland Lop",
+                            BarinagaGirisTarihi = new DateTime(2026, 2, 17, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Cinsiyet = "Dişi",
                             Description = "Sarkık kulağlı, bembeyaz tüylü ve meraklı gözleriyle kalpleri çalan minik bir Holland Lop tavşanı. Çocuklarla harika anlaşır.",
                             HealthStatus = "Sağlıklı",
                             ImageUrl = "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=600&auto=format&fit=crop",
-                            Name = "Tavşan Bülül",
-                            Species = "Tavşan"
+                            IrkId = 6,
+                            Kilo = 1.60m,
+                            KisirlastirildiMi = false,
+                            Name = "Tavşan Bülül"
                         },
                         new
                         {
                             Id = 7,
                             AdoptionStatus = "Beklemede",
                             Age = 2,
-                            Breed = "Scottish Fold",
+                            BarinagaGirisTarihi = new DateTime(2025, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Cinsiyet = "Dişi",
                             Description = "Katlanan kulağları ve yuvarlak yüzüyle son derece sevimli bir Scottish Fold. Sakin bir ev ortamını seviyor.",
                             HealthStatus = "Sağlıklı",
                             ImageUrl = "https://images.unsplash.com/photo-1574158622682-e40e69881006?w=600&auto=format&fit=crop",
-                            Name = "Minnos",
-                            Species = "Kedi"
+                            IrkId = 7,
+                            Kilo = 4.10m,
+                            KisirlastirildiMi = true,
+                            MikrocipNo = "TR-CHIP-000007",
+                            Name = "Minnos"
                         },
                         new
                         {
                             Id = 8,
                             AdoptionStatus = "Sahiplendirilebilir",
                             Age = 5,
-                            Breed = "Alman Çoban Köpeği",
-                            Description = "Eski bir arama-kurtarma köpeği. Bir kazada yaíralı bir ön pağından tedavi görüyor. Hâlâ çok zeki ve sadık.",
+                            BarinagaGirisTarihi = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Cinsiyet = "Erkek",
+                            Description = "Eski bir arama-kurtarma köpeği. Bir kazada yaralanan ön pençesinden tedavi görüyor. Hâlâ çok zeki ve sadık.",
                             HealthStatus = "Tedavi Altında",
                             ImageUrl = "https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?w=600&auto=format&fit=crop",
-                            Name = "Hero",
-                            Species = "Köpek"
+                            IrkId = 8,
+                            Kilo = 34.00m,
+                            KisirlastirildiMi = true,
+                            MikrocipNo = "TR-CHIP-000008",
+                            Name = "Hero"
                         },
                         new
                         {
                             Id = 9,
                             AdoptionStatus = "Sahiplendirilebilir",
                             Age = 6,
-                            Breed = "Afrika Grisi Papagan",
-                            Description = "30+ kelime bilen, zeki ve konuşkan bir Afrika Grisi Papagan. Eski sahibi taşındığı için barınağa bırakıldı.",
+                            BarinagaGirisTarihi = new DateTime(2026, 3, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Cinsiyet = "Erkek",
+                            Description = "30+ kelime bilen, zeki ve konuşkan bir Afrika Grisi Papağan. Eski sahibi taşındığı için barınağa bırakıldı.",
                             HealthStatus = "Sağlıklı",
                             ImageUrl = "https://images.unsplash.com/photo-1530041539828-114de669390e?w=600&auto=format&fit=crop",
-                            Name = "Kivi",
-                            Species = "Kuş"
+                            IrkId = 9,
+                            Kilo = 0.45m,
+                            KisirlastirildiMi = false,
+                            Name = "Kivi"
                         },
                         new
                         {
                             Id = 10,
                             AdoptionStatus = "Sahiplendirilebilir",
                             Age = 3,
-                            Breed = "Labrador Retriever",
+                            BarinagaGirisTarihi = new DateTime(2026, 5, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Cinsiyet = "Erkek",
                             Description = "Siyah tüylü, enerjik ve oyun seven bir Labrador. Koşmayı ve açık havayı çok seviyor, aktif ailelere ideal.",
                             HealthStatus = "Sağlıklı",
                             ImageUrl = "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&auto=format&fit=crop",
-                            Name = "Gölge",
-                            Species = "Köpek"
+                            IrkId = 10,
+                            Kilo = 30.20m,
+                            KisirlastirildiMi = true,
+                            MikrocipNo = "TR-CHIP-000010",
+                            Name = "Gölge"
+                        });
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>
+                {
+                    b.Property<int>("IrkId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IrkId"));
+
+                    b.Property<string>("IrkAdi")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("OrtalamaYasamSuresi")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TurId")
+                        .HasColumnType("int");
+
+                    b.HasKey("IrkId");
+
+                    b.HasIndex("TurId", "IrkAdi")
+                        .IsUnique();
+
+                    b.ToTable("Irklar", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            IrkId = 1,
+                            IrkAdi = "Van Kedisi",
+                            OrtalamaYasamSuresi = 15,
+                            TurId = 1
+                        },
+                        new
+                        {
+                            IrkId = 2,
+                            IrkAdi = "Sivas Kangalı",
+                            OrtalamaYasamSuresi = 13,
+                            TurId = 2
+                        },
+                        new
+                        {
+                            IrkId = 3,
+                            IrkAdi = "Golden Retriever",
+                            OrtalamaYasamSuresi = 12,
+                            TurId = 2
+                        },
+                        new
+                        {
+                            IrkId = 4,
+                            IrkAdi = "British Shorthair",
+                            OrtalamaYasamSuresi = 15,
+                            TurId = 1
+                        },
+                        new
+                        {
+                            IrkId = 5,
+                            IrkAdi = "Muhabbet Kuşu",
+                            OrtalamaYasamSuresi = 8,
+                            TurId = 3
+                        },
+                        new
+                        {
+                            IrkId = 6,
+                            IrkAdi = "Holland Lop",
+                            OrtalamaYasamSuresi = 9,
+                            TurId = 4
+                        },
+                        new
+                        {
+                            IrkId = 7,
+                            IrkAdi = "Scottish Fold",
+                            OrtalamaYasamSuresi = 14,
+                            TurId = 1
+                        },
+                        new
+                        {
+                            IrkId = 8,
+                            IrkAdi = "Alman Çoban Köpeği",
+                            OrtalamaYasamSuresi = 11,
+                            TurId = 2
+                        },
+                        new
+                        {
+                            IrkId = 9,
+                            IrkAdi = "Afrika Grisi Papağan",
+                            OrtalamaYasamSuresi = 50,
+                            TurId = 3
+                        },
+                        new
+                        {
+                            IrkId = 10,
+                            IrkAdi = "Labrador Retriever",
+                            OrtalamaYasamSuresi = 12,
+                            TurId = 2
+                        });
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Tur", b =>
+                {
+                    b.Property<int>("TurId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TurId"));
+
+                    b.Property<string>("TurAdi")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("TurId");
+
+                    b.HasIndex("TurAdi")
+                        .IsUnique();
+
+                    b.ToTable("Turler", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            TurId = 1,
+                            TurAdi = "Kedi"
+                        },
+                        new
+                        {
+                            TurId = 2,
+                            TurAdi = "Köpek"
+                        },
+                        new
+                        {
+                            TurId = 3,
+                            TurAdi = "Kuş"
+                        },
+                        new
+                        {
+                            TurId = 4,
+                            TurAdi = "Tavşan"
                         });
                 });
 
@@ -242,7 +448,39 @@ namespace BarinakYonetimSistemi.Migrations
 
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Animal", b =>
                 {
+                    b.HasOne("BarinakYonetimSistemi.Models.Irk", "Irk")
+                        .WithMany("Animals")
+                        .HasForeignKey("IrkId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Irk");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>
+                {
+                    b.HasOne("BarinakYonetimSistemi.Models.Tur", "Tur")
+                        .WithMany("Irklar")
+                        .HasForeignKey("TurId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Tur");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Animal", b =>
+                {
                     b.Navigation("AdoptionRequests");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>
+                {
+                    b.Navigation("Animals");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Tur", b =>
+                {
+                    b.Navigation("Irklar");
                 });
 #pragma warning restore 612, 618
         }

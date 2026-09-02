@@ -1,6 +1,7 @@
 using BarinakYonetimSistemi.Models;
 using BarinakYonetimSistemi.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using System;
 using System.Threading.Tasks;
 
@@ -25,20 +26,24 @@ namespace BarinakYonetimSistemi.Controllers
             ViewBag.SelectedSpecies = species;
             ViewBag.SelectedHealthStatus = healthStatus;
 
-            // Generate list of distinct species for dropdown
-            ViewBag.SpeciesList = animals.Select(a => a.Species).Distinct().OrderBy(s => s).ToList();
+            // Generate list of distinct species for dropdown (species now comes from the Tur lookup table)
+            ViewBag.SpeciesList = animals.Select(a => a.Irk?.Tur?.TurAdi)
+                                         .Where(t => !string.IsNullOrWhiteSpace(t))
+                                         .Distinct()
+                                         .OrderBy(t => t)
+                                         .ToList();
 
-            // Apply search filter (Name or Breed)
+            // Apply search filter (Name or Breed name)
             if (!string.IsNullOrWhiteSpace(searchString))
             {
                 animals = animals.Where(a => a.Name.Contains(searchString, System.StringComparison.OrdinalIgnoreCase) || 
-                                             a.Breed.Contains(searchString, System.StringComparison.OrdinalIgnoreCase)).ToList();
+                                             (a.Irk != null && a.Irk.IrkAdi.Contains(searchString, System.StringComparison.OrdinalIgnoreCase))).ToList();
             }
 
             // Apply species filter
             if (!string.IsNullOrWhiteSpace(species))
             {
-                animals = animals.Where(a => string.Equals(a.Species, species, System.StringComparison.OrdinalIgnoreCase)).ToList();
+                animals = animals.Where(a => string.Equals(a.Irk?.Tur?.TurAdi, species, System.StringComparison.OrdinalIgnoreCase)).ToList();
             }
 
             // Apply health status filter
@@ -62,8 +67,9 @@ namespace BarinakYonetimSistemi.Controllers
         }
 
         // GET: Animal/Create
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
+            await PopulateIrkListAsync();
             return View();
         }
 
@@ -85,6 +91,8 @@ namespace BarinakYonetimSistemi.Controllers
                     ModelState.AddModelError("", $"Hata oluştu: {ex.Message}");
                 }
             }
+
+            await PopulateIrkListAsync(animal.IrkId);
             return View(animal);
         }
 
@@ -96,6 +104,8 @@ namespace BarinakYonetimSistemi.Controllers
             {
                 return NotFound();
             }
+
+            await PopulateIrkListAsync(animal.IrkId);
             return View(animal);
         }
 
@@ -122,6 +132,8 @@ namespace BarinakYonetimSistemi.Controllers
                     ModelState.AddModelError("", $"Güncelleme sırasında hata oluştu: {ex.Message}");
                 }
             }
+
+            await PopulateIrkListAsync(animal.IrkId);
             return View(animal);
         }
 
@@ -258,6 +270,18 @@ namespace BarinakYonetimSistemi.Controllers
                 TempData["ErrorMessage"] = $"Reddetme hatası: {ex.Message}";
             }
             return RedirectToAction(nameof(AdoptionRequests));
+        }
+
+        // Fills the breed dropdown, showing each breed together with the species it belongs to.
+        private async Task PopulateIrkListAsync(int? selectedIrkId = null)
+        {
+            var irklar = await _animalService.GetAllIrklarAsync();
+
+            ViewBag.IrkList = new SelectList(
+                irklar.Select(i => new { i.IrkId, GosterimAdi = $"{i.Tur?.TurAdi} — {i.IrkAdi}" }),
+                "IrkId",
+                "GosterimAdi",
+                selectedIrkId);
         }
     }
 }

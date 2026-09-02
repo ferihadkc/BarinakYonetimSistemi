@@ -30,11 +30,11 @@
                 <div class="row bg-light rounded-3 p-3 mb-4 g-2">
                     <div class="col-4 text-center border-end">
                         <small class="text-muted d-block">Türü</small>
-                        <strong class="fs-6">@Model.Species</strong>
+                        <strong class="fs-6">@Model.Irk?.Tur?.TurAdi</strong>
                     </div>
                     <div class="col-4 text-center border-end">
                         <small class="text-muted d-block">Irkı / Cinsi</small>
-                        <strong class="fs-6 text-truncate d-block px-1">@Model.Breed</strong>
+                        <strong class="fs-6 text-truncate d-block px-1">@Model.Irk?.IrkAdi</strong>
                     </div>
                     <div class="col-4 text-center">
                         <small class="text-muted d-block">Yaşı</small>

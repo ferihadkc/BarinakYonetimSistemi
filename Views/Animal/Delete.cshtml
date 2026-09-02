@@ -21,7 +21,7 @@
                 <div class="text-center mb-4">
                     <img src="@Model.ImageUrl" class="rounded-circle" style="width: 120px; height: 120px; object-fit: cover; border: 4px solid var(--gray-200);" alt="@Model.Name" onerror="this.src='https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500&q=80'">
                     <h4 class="fw-bold mt-3">@Model.Name</h4>
-                    <span class="text-muted">@Model.Species - @Model.Breed (@Model.Age Yaş)</span>
+                    <span class="text-muted">@Model.Irk?.Tur?.TurAdi - @Model.Irk?.IrkAdi (@Model.Age Yaş)</span>
                 </div>
 
                 <div class="list-group list-group-flush mb-4">

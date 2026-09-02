@@ -21,6 +21,8 @@ namespace BarinakYonetimSistemi.Repositories
         {
             return await _context.Animals
                 .Include(a => a.AdoptionRequests)
+                .Include(a => a.Irk)
+                    .ThenInclude(i => i!.Tur)
                 .ToListAsync();
         }
 
@@ -28,6 +30,8 @@ namespace BarinakYonetimSistemi.Repositories
         {
             return await _context.Animals
                 .Include(a => a.AdoptionRequests)
+                .Include(a => a.Irk)
+                    .ThenInclude(i => i!.Tur)
                 .FirstOrDefaultAsync(a => a.Id == id);
         }
 
@@ -57,6 +61,8 @@ namespace BarinakYonetimSistemi.Repositories
         {
             return await _context.AdoptionRequests
                 .Include(ar => ar.Animal)
+                    .ThenInclude(a => a!.Irk)
+                        .ThenInclude(i => i!.Tur)
                 .OrderByDescending(ar => ar.RequestDate)
                 .ToListAsync();
         }
@@ -65,6 +71,8 @@ namespace BarinakYonetimSistemi.Repositories
         {
             return await _context.AdoptionRequests
                 .Include(ar => ar.Animal)
+                    .ThenInclude(a => a!.Irk)
+                        .ThenInclude(i => i!.Tur)
                 .FirstOrDefaultAsync(ar => ar.Id == id);
         }
 
@@ -77,6 +85,24 @@ namespace BarinakYonetimSistemi.Repositories
         {
             _context.AdoptionRequests.Update(request);
             await Task.CompletedTask;
+        }
+
+        // --- Lookup Operations (Tur / Irk) ---
+
+        public async Task<IEnumerable<Irk>> GetAllIrklarAsync()
+        {
+            return await _context.Irklar
+                .Include(i => i.Tur)
+                .OrderBy(i => i.Tur!.TurAdi)
+                .ThenBy(i => i.IrkAdi)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Tur>> GetAllTurlerAsync()
+        {
+            return await _context.Turler
+                .OrderBy(t => t.TurAdi)
+                .ToListAsync();
         }
 
         // --- Save Changes ---

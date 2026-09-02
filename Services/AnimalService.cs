@@ -44,9 +44,14 @@ namespace BarinakYonetimSistemi.Services
                 throw new KeyNotFoundException("Güncellenecek hayvan bulunamadı.");
 
             existing.Name = animal.Name;
-            existing.Species = animal.Species;
-            existing.Breed = animal.Breed;
+            existing.IrkId = animal.IrkId;
             existing.Age = animal.Age;
+            existing.Cinsiyet = animal.Cinsiyet;
+            existing.Kilo = animal.Kilo;
+            existing.MikrocipNo = animal.MikrocipNo;
+            existing.KisirlastirildiMi = animal.KisirlastirildiMi;
+            existing.BarinagaGirisTarihi = animal.BarinagaGirisTarihi;
+            existing.SahiplendirilmeTarihi = animal.SahiplendirilmeTarihi;
             existing.HealthStatus = animal.HealthStatus;
             existing.AdoptionStatus = animal.AdoptionStatus;
             existing.Description = animal.Description;
@@ -60,6 +65,18 @@ namespace BarinakYonetimSistemi.Services
         {
             await _repository.DeleteAnimalAsync(id);
             await _repository.SaveChangesAsync();
+        }
+
+        // --- Lookup data ---
+
+        public async Task<IEnumerable<Irk>> GetAllIrklarAsync()
+        {
+            return await _repository.GetAllIrklarAsync();
+        }
+
+        public async Task<IEnumerable<Tur>> GetAllTurlerAsync()
+        {
+            return await _repository.GetAllTurlerAsync();
         }
 
         // --- Adoption Request management ---
@@ -140,6 +157,7 @@ namespace BarinakYonetimSistemi.Services
 
             // Update animal status to adopted
             animal.AdoptionStatus = "Sahiplendirildi";
+            animal.SahiplendirilmeTarihi = DateTime.Now;
             await _repository.UpdateAnimalAsync(animal);
 
             // Reject all other pending requests for the same animal
@@ -183,6 +201,7 @@ namespace BarinakYonetimSistemi.Services
                 if (!remainingRequests && animal.AdoptionStatus == "Beklemede")
                 {
                     animal.AdoptionStatus = "Sahiplendirilebilir";
+                    animal.SahiplendirilmeTarihi = null;
                     await _repository.UpdateAnimalAsync(animal);
                 }
             }

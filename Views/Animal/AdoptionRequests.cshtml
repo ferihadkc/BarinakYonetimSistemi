@@ -46,7 +46,7 @@ else
                                             <a asp-action="Details" asp-route-id="@request.AnimalId" class="fw-bold text-primary text-decoration-none">
                                                 @request.Animal.Name
                                             </a>
-                                            <span class="d-block small text-muted">@request.Animal.Species - @request.Animal.Breed</span>
+                                            <span class="d-block small text-muted">@request.Animal.Irk?.Tur?.TurAdi - @request.Animal.Irk?.IrkAdi</span>
                                         </div>
                                     </div>
                                 }

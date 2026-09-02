@@ -120,8 +120,8 @@
                                     <span>@animal.Name</span>
                                 </div>
                                 <div class="animal-card-meta">
-                                    <span>@animal.Species</span>
-                                    <span>@animal.Breed</span>
+                                    <span>@animal.Irk?.Tur?.TurAdi</span>
+                                    <span>@animal.Irk?.IrkAdi</span>
                                     <span>@animal.Age Yaş</span>
                                 </div>
                                 <a asp-controller="Animal" asp-action="Details" asp-route-id="@animal.Id" class="btn btn-custom btn-custom-primary mt-auto w-100 text-center">Detaylar</a>

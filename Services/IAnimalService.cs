@@ -13,6 +13,10 @@ namespace BarinakYonetimSistemi.Services
         Task UpdateAnimalAsync(Animal animal);
         Task DeleteAnimalAsync(int id);
 
+        // Lookup data for dropdowns
+        Task<IEnumerable<Irk>> GetAllIrklarAsync();
+        Task<IEnumerable<Tur>> GetAllTurlerAsync();
+
         // Adoption Request management
         Task<IEnumerable<AdoptionRequest>> GetAdoptionRequestsAsync();
         Task<AdoptionRequest?> GetAdoptionRequestByIdAsync(int id);

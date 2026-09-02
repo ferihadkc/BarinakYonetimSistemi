@@ -19,6 +19,10 @@ namespace BarinakYonetimSistemi.Repositories
         Task AddAdoptionRequestAsync(AdoptionRequest request);
         Task UpdateAdoptionRequestAsync(AdoptionRequest request);
 
+        // Lookup operations
+        Task<IEnumerable<Irk>> GetAllIrklarAsync();
+        Task<IEnumerable<Tur>> GetAllTurlerAsync();
+
         // Unit of work persistence
         Task SaveChangesAsync();
     }
