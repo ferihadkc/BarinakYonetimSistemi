@@ -608,6 +608,191 @@ namespace BarinakYonetimSistemi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Etiket", b =>
+                {
+                    b.Property<int>("EtiketId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EtiketId"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("EtiketId");
+
+                    b.HasIndex("Ad")
+                        .IsUnique();
+
+                    b.ToTable("Etiketler", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            EtiketId = 1,
+                            Ad = "Cocuk Sever"
+                        },
+                        new
+                        {
+                            EtiketId = 2,
+                            Ad = "Apartman Uyumlu"
+                        },
+                        new
+                        {
+                            EtiketId = 3,
+                            Ad = "Diger Hayvanlarla Uyumlu"
+                        },
+                        new
+                        {
+                            EtiketId = 4,
+                            Ad = "Egitimli"
+                        },
+                        new
+                        {
+                            EtiketId = 5,
+                            Ad = "Sakin"
+                        },
+                        new
+                        {
+                            EtiketId = 6,
+                            Ad = "Enerjik"
+                        },
+                        new
+                        {
+                            EtiketId = 7,
+                            Ad = "Ozel Bakim Gerekli"
+                        },
+                        new
+                        {
+                            EtiketId = 8,
+                            Ad = "Konuskan"
+                        });
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.HayvanEtiket", b =>
+                {
+                    b.Property<int>("HayvanId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("EtiketId")
+                        .HasColumnType("int");
+
+                    b.HasKey("HayvanId", "EtiketId");
+
+                    b.HasIndex("EtiketId");
+
+                    b.ToTable("HayvanEtiketleri", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            HayvanId = 1,
+                            EtiketId = 1
+                        },
+                        new
+                        {
+                            HayvanId = 1,
+                            EtiketId = 2
+                        },
+                        new
+                        {
+                            HayvanId = 1,
+                            EtiketId = 5
+                        },
+                        new
+                        {
+                            HayvanId = 2,
+                            EtiketId = 1
+                        },
+                        new
+                        {
+                            HayvanId = 2,
+                            EtiketId = 6
+                        },
+                        new
+                        {
+                            HayvanId = 3,
+                            EtiketId = 7
+                        },
+                        new
+                        {
+                            HayvanId = 4,
+                            EtiketId = 2
+                        },
+                        new
+                        {
+                            HayvanId = 4,
+                            EtiketId = 7
+                        },
+                        new
+                        {
+                            HayvanId = 5,
+                            EtiketId = 2
+                        },
+                        new
+                        {
+                            HayvanId = 5,
+                            EtiketId = 8
+                        },
+                        new
+                        {
+                            HayvanId = 6,
+                            EtiketId = 1
+                        },
+                        new
+                        {
+                            HayvanId = 6,
+                            EtiketId = 2
+                        },
+                        new
+                        {
+                            HayvanId = 7,
+                            EtiketId = 2
+                        },
+                        new
+                        {
+                            HayvanId = 7,
+                            EtiketId = 5
+                        },
+                        new
+                        {
+                            HayvanId = 8,
+                            EtiketId = 4
+                        },
+                        new
+                        {
+                            HayvanId = 8,
+                            EtiketId = 7
+                        },
+                        new
+                        {
+                            HayvanId = 9,
+                            EtiketId = 4
+                        },
+                        new
+                        {
+                            HayvanId = 9,
+                            EtiketId = 8
+                        },
+                        new
+                        {
+                            HayvanId = 10,
+                            EtiketId = 1
+                        },
+                        new
+                        {
+                            HayvanId = 10,
+                            EtiketId = 3
+                        },
+                        new
+                        {
+                            HayvanId = 10,
+                            EtiketId = 6
+                        });
+                });
+
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>
                 {
                     b.Property<int>("IrkId")
@@ -1267,6 +1452,25 @@ namespace BarinakYonetimSistemi.Migrations
                     b.Navigation("Tur");
                 });
 
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.HayvanEtiket", b =>
+                {
+                    b.HasOne("BarinakYonetimSistemi.Models.Etiket", "Etiket")
+                        .WithMany("HayvanEtiketleri")
+                        .HasForeignKey("EtiketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BarinakYonetimSistemi.Models.Animal", "Hayvan")
+                        .WithMany("HayvanEtiketleri")
+                        .HasForeignKey("HayvanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Etiket");
+
+                    b.Navigation("Hayvan");
+                });
+
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>
                 {
                     b.HasOne("BarinakYonetimSistemi.Models.Tur", "Tur")
@@ -1360,6 +1564,8 @@ namespace BarinakYonetimSistemi.Migrations
 
                     b.Navigation("AsiKayitlari");
 
+                    b.Navigation("HayvanEtiketleri");
+
                     b.Navigation("KafesYerlesimleri");
 
                     b.Navigation("Tedaviler");
@@ -1378,6 +1584,11 @@ namespace BarinakYonetimSistemi.Migrations
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Bolum", b =>
                 {
                     b.Navigation("Kafesler");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Etiket", b =>
+                {
+                    b.Navigation("HayvanEtiketleri");
                 });
 
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>

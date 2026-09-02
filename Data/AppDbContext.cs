@@ -24,6 +24,8 @@ namespace BarinakYonetimSistemi.Data
         public DbSet<Bolum> Bolumler { get; set; }
         public DbSet<Kafes> Kafesler { get; set; }
         public DbSet<KafesYerlesim> KafesYerlesimleri { get; set; }
+        public DbSet<Etiket> Etiketler { get; set; }
+        public DbSet<HayvanEtiket> HayvanEtiketleri { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -179,6 +181,29 @@ namespace BarinakYonetimSistemi.Data
 
             modelBuilder.Entity<Animal>()
                 .ToTable(tb => tb.HasTrigger("TR_Animals_SilmeLogu"));
+
+            // ---- Etiket <-> Animal: M:N (cok-a-cok) iliski ----
+            // Ara tablonun bilesik birincil anahtari iki yabanci anahtardan olusur;
+            // bu, ayni etiketin ayni hayvana iki kez atanmasini veritabani seviyesinde engeller.
+            modelBuilder.Entity<HayvanEtiket>()
+                .HasKey(he => new { he.HayvanId, he.EtiketId });
+
+            modelBuilder.Entity<HayvanEtiket>()
+                .HasOne(he => he.Hayvan)
+                .WithMany(a => a.HayvanEtiketleri)
+                .HasForeignKey(he => he.HayvanId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<HayvanEtiket>()
+                .HasOne(he => he.Etiket)
+                .WithMany(e => e.HayvanEtiketleri)
+                .HasForeignKey(he => he.EtiketId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Ayni etiket adi iki kez tanimlanamaz
+            modelBuilder.Entity<Etiket>()
+                .HasIndex(e => e.Ad)
+                .IsUnique();
 
             // A species name may only be registered once
             modelBuilder.Entity<Tur>()
@@ -573,6 +598,43 @@ namespace BarinakYonetimSistemi.Data
                 new KafesYerlesim { HayvanId = 8, KafesId = 4, GirisTarihi = new DateTime(2025, 8, 23), CikisTarihi = null },
                 new KafesYerlesim { HayvanId = 9, KafesId = 5, GirisTarihi = new DateTime(2026, 3, 30), CikisTarihi = null },
                 new KafesYerlesim { HayvanId = 10, KafesId = 3, GirisTarihi = new DateTime(2026, 5, 19), CikisTarihi = null }
+            );
+
+            // Seed Tags (Etiket)
+            modelBuilder.Entity<Etiket>().HasData(
+                new Etiket { EtiketId = 1, Ad = "Cocuk Sever" },
+                new Etiket { EtiketId = 2, Ad = "Apartman Uyumlu" },
+                new Etiket { EtiketId = 3, Ad = "Diger Hayvanlarla Uyumlu" },
+                new Etiket { EtiketId = 4, Ad = "Egitimli" },
+                new Etiket { EtiketId = 5, Ad = "Sakin" },
+                new Etiket { EtiketId = 6, Ad = "Enerjik" },
+                new Etiket { EtiketId = 7, Ad = "Ozel Bakim Gerekli" },
+                new Etiket { EtiketId = 8, Ad = "Konuskan" }
+            );
+
+            // Seed Animal <-> Tag links (M:N)
+            modelBuilder.Entity<HayvanEtiket>().HasData(
+                new HayvanEtiket { HayvanId = 1, EtiketId = 1 },
+                new HayvanEtiket { HayvanId = 1, EtiketId = 2 },
+                new HayvanEtiket { HayvanId = 1, EtiketId = 5 },
+                new HayvanEtiket { HayvanId = 2, EtiketId = 1 },
+                new HayvanEtiket { HayvanId = 2, EtiketId = 6 },
+                new HayvanEtiket { HayvanId = 3, EtiketId = 7 },
+                new HayvanEtiket { HayvanId = 4, EtiketId = 2 },
+                new HayvanEtiket { HayvanId = 4, EtiketId = 7 },
+                new HayvanEtiket { HayvanId = 5, EtiketId = 2 },
+                new HayvanEtiket { HayvanId = 5, EtiketId = 8 },
+                new HayvanEtiket { HayvanId = 6, EtiketId = 1 },
+                new HayvanEtiket { HayvanId = 6, EtiketId = 2 },
+                new HayvanEtiket { HayvanId = 7, EtiketId = 2 },
+                new HayvanEtiket { HayvanId = 7, EtiketId = 5 },
+                new HayvanEtiket { HayvanId = 8, EtiketId = 4 },
+                new HayvanEtiket { HayvanId = 8, EtiketId = 7 },
+                new HayvanEtiket { HayvanId = 9, EtiketId = 4 },
+                new HayvanEtiket { HayvanId = 9, EtiketId = 8 },
+                new HayvanEtiket { HayvanId = 10, EtiketId = 1 },
+                new HayvanEtiket { HayvanId = 10, EtiketId = 3 },
+                new HayvanEtiket { HayvanId = 10, EtiketId = 6 }
             );
         }
     }

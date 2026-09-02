@@ -75,5 +75,8 @@ namespace BarinakYonetimSistemi.Models
 
         // Navigation Property: cage placement history (weak entity).
         public virtual ICollection<KafesYerlesim> KafesYerlesimleri { get; set; } = new List<KafesYerlesim>();
+
+        // Navigation Property: many-to-many link to descriptive tags.
+        public virtual ICollection<HayvanEtiket> HayvanEtiketleri { get; set; } = new List<HayvanEtiket>();
     }
 }
