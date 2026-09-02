@@ -1,4 +1,4 @@
-@model BarinakYonetimSistemi.Models.AdoptionRequest
+@model BarinakYonetimSistemi.Models.AdoptionRequestFormViewModel
 
 @{
     ViewData["Title"] = $"{Model.Animal?.Name} Sahiplenme Başvurusu";
@@ -29,36 +29,79 @@
             <div class="col-md-8">
                 <div class="form-card">
                     <h3 class="fw-bold mb-2">🏡 Sahiplenme Başvuru Formu</h3>
-                    <p class="text-muted mb-4">Lütfen iletişim bilgilerinizi giriniz. Başvurunuz incelendikten sonra barınak yetkililerimiz size geri dönüş sağlayacaktır.</p>
+                    <p class="text-muted mb-4">Lütfen kimlik, iletişim ve yaşam alanı bilgilerinizi giriniz. Aynı T.C. Kimlik numarasıyla daha önce başvurduysanız mevcut kaydınız güncellenir. Başvurunuz incelendikten sonra barınak yetkililerimiz size geri dönüş sağlayacaktır.</p>
 
                     <form asp-action="RequestAdoption" method="post">
                         <input type="hidden" asp-for="AnimalId" />
-                        
+
                         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-                        <div class="form-group-custom">
-                            <label asp-for="RequesterName" class="form-label-custom"></label>
-                            <input asp-for="RequesterName" class="form-control form-control-custom" placeholder="Adınız Soyadınız" />
-                            <span asp-validation-for="RequesterName" class="text-danger"></span>
+                        <h6 class="fw-bold text-muted text-uppercase small mb-3">Kimlik ve İletişim Bilgileri</h6>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group-custom">
+                                <label asp-for="AdSoyad" class="form-label-custom"></label>
+                                <input asp-for="AdSoyad" class="form-control form-control-custom" placeholder="Adınız Soyadınız" />
+                                <span asp-validation-for="AdSoyad" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 form-group-custom">
+                                <label asp-for="TCKimlik" class="form-label-custom"></label>
+                                <input asp-for="TCKimlik" class="form-control form-control-custom" placeholder="11 haneli T.C. Kimlik No" maxlength="11" />
+                                <span asp-validation-for="TCKimlik" class="text-danger"></span>
+                            </div>
                         </div>
 
                         <div class="row">
                             <div class="col-md-6 form-group-custom">
-                                <label asp-for="RequesterEmail" class="form-label-custom"></label>
-                                <input asp-for="RequesterEmail" type="email" class="form-control form-control-custom" placeholder="ornek@mail.com" />
-                                <span asp-validation-for="RequesterEmail" class="text-danger"></span>
+                                <label asp-for="Email" class="form-label-custom"></label>
+                                <input asp-for="Email" type="email" class="form-control form-control-custom" placeholder="ornek@mail.com" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
                             </div>
-                            
+
                             <div class="col-md-6 form-group-custom">
-                                <label asp-for="RequesterPhone" class="form-label-custom"></label>
-                                <input asp-for="RequesterPhone" class="form-control form-control-custom" placeholder="05XX XXX XX XX" />
-                                <span asp-validation-for="RequesterPhone" class="text-danger"></span>
+                                <label asp-for="Telefon" class="form-label-custom"></label>
+                                <input asp-for="Telefon" class="form-control form-control-custom" placeholder="05XX XXX XX XX" />
+                                <span asp-validation-for="Telefon" class="text-danger"></span>
                             </div>
                         </div>
 
                         <div class="form-group-custom">
+                            <label asp-for="Adres" class="form-label-custom"></label>
+                            <input asp-for="Adres" class="form-control form-control-custom" placeholder="İlçe / İl" />
+                            <span asp-validation-for="Adres" class="text-danger"></span>
+                        </div>
+
+                        <h6 class="fw-bold text-muted text-uppercase small mb-3 mt-4">Yaşam Alanı ve Deneyim</h6>
+
+                        <div class="row">
+                            <div class="col-md-6 form-group-custom">
+                                <label asp-for="EvTipi" class="form-label-custom"></label>
+                                <select asp-for="EvTipi" class="form-select form-control-custom">
+                                    <option value="Apartman Dairesi">Apartman Dairesi</option>
+                                    <option value="Müstakil Ev">Müstakil Ev</option>
+                                    <option value="Villa">Villa</option>
+                                </select>
+                                <span asp-validation-for="EvTipi" class="text-danger"></span>
+                            </div>
+
+                            <div class="col-md-6 form-group-custom">
+                                <div class="form-check mt-4">
+                                    <input asp-for="BahceVarMi" class="form-check-input" />
+                                    <label asp-for="BahceVarMi" class="form-check-label"></label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group-custom">
+                            <label asp-for="OncekiDeneyim" class="form-label-custom"></label>
+                            <textarea asp-for="OncekiDeneyim" rows="3" class="form-control form-control-custom" placeholder="Daha önce evcil hayvan beslediyseniz kısaca anlatın..."></textarea>
+                            <span asp-validation-for="OncekiDeneyim" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group-custom">
                             <label asp-for="Notes" class="form-label-custom"></label>
-                            <textarea asp-for="Notes" rows="4" class="form-control form-control-custom" placeholder="Daha önce evcil hayvan beslediniz mi? Yaşam alanınız ve kendiniz hakkında kısa bilgi verin..."></textarea>
+                            <textarea asp-for="Notes" rows="3" class="form-control form-control-custom" placeholder="Başvurunuzla ilgili eklemek istedikleriniz..."></textarea>
                             <span asp-validation-for="Notes" class="text-danger"></span>
                         </div>
 

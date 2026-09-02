@@ -91,7 +91,7 @@ namespace BarinakYonetimSistemi.Services
             return await _repository.GetAdoptionRequestByIdAsync(id);
         }
 
-        public async Task<bool> SubmitAdoptionRequestAsync(AdoptionRequest request)
+        public async Task<bool> SubmitAdoptionRequestAsync(AdoptionRequest request, Sahiplenen sahiplenen)
         {
             var animal = await _repository.GetAnimalByIdAsync(request.AnimalId);
             if (animal == null)
@@ -108,6 +108,30 @@ namespace BarinakYonetimSistemi.Services
             if (string.Equals(animal.AdoptionStatus, "Sahiplendirildi", StringComparison.OrdinalIgnoreCase))
             {
                 throw new InvalidOperationException("Bu hayvan zaten sahiplendirilmiştir.");
+            }
+
+            // Basvuran kisi T.C. Kimlik numarasindan bulunur; sistemde yoksa yeni bir Sahiplenen kaydi acilir.
+            // Boylece ayni kisi birden fazla basvuru yaptiginda tekrarli kisi kaydi olusmaz.
+            var mevcutSahiplenen = await _repository.GetSahiplenenByTcKimlikAsync(sahiplenen.TCKimlik);
+            if (mevcutSahiplenen != null)
+            {
+                mevcutSahiplenen.AdSoyad = sahiplenen.AdSoyad;
+                mevcutSahiplenen.Email = sahiplenen.Email;
+                mevcutSahiplenen.Telefon = sahiplenen.Telefon;
+                mevcutSahiplenen.Adres = sahiplenen.Adres;
+                mevcutSahiplenen.EvTipi = sahiplenen.EvTipi;
+                mevcutSahiplenen.BahceVarMi = sahiplenen.BahceVarMi;
+                mevcutSahiplenen.OncekiDeneyim = sahiplenen.OncekiDeneyim;
+
+                request.SahiplenenId = mevcutSahiplenen.KisiId;
+            }
+            else
+            {
+                await _repository.AddSahiplenenAsync(sahiplenen);
+
+                // Yeni kisi henuz veritabanina yazilmadigi icin FK degerini EF navigation uzerinden bagliyoruz;
+                // SaveChanges sirasinda uretilen KisiId otomatik olarak SahiplenenId alanina yansitilir.
+                request.Sahiplenen = sahiplenen;
             }
 
             request.RequestDate = DateTime.Now;

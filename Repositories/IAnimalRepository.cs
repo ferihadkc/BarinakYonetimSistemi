@@ -19,6 +19,10 @@ namespace BarinakYonetimSistemi.Repositories
         Task AddAdoptionRequestAsync(AdoptionRequest request);
         Task UpdateAdoptionRequestAsync(AdoptionRequest request);
 
+        // Person operations
+        Task<Sahiplenen?> GetSahiplenenByTcKimlikAsync(string tcKimlik);
+        Task AddSahiplenenAsync(Sahiplenen sahiplenen);
+
         // Lookup operations
         Task<IEnumerable<Irk>> GetAllIrklarAsync();
         Task<IEnumerable<Tur>> GetAllTurlerAsync();

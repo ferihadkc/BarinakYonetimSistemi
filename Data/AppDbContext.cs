@@ -13,6 +13,10 @@ namespace BarinakYonetimSistemi.Data
         public DbSet<AdoptionRequest> AdoptionRequests { get; set; }
         public DbSet<Tur> Turler { get; set; }
         public DbSet<Irk> Irklar { get; set; }
+        public DbSet<Kisi> Kisiler { get; set; }
+        public DbSet<Sahiplenen> Sahiplenenler { get; set; }
+        public DbSet<Personel> Personeller { get; set; }
+        public DbSet<Veteriner> Veterinerler { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -30,6 +34,22 @@ namespace BarinakYonetimSistemi.Data
                 .HasOne(a => a.Irk)
                 .WithMany(i => i.Animals)
                 .HasForeignKey(a => a.IrkId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ---- Kisi hiyerarsisi: TPT (Table-Per-Type) mapping ----
+            // Her tip kendi tablosuna yazilir. Alt sinif tablolarinin birincil anahtari ayni zamanda
+            // ust sinif tablosuna isaret eden yabanci anahtardir; bu da ER diyagramindaki ISA
+            // iliskisinin veritabanindaki birebir karsiligidir.
+            modelBuilder.Entity<Kisi>().ToTable("Kisiler");
+            modelBuilder.Entity<Sahiplenen>().ToTable("Sahiplenenler");
+            modelBuilder.Entity<Personel>().ToTable("Personeller");
+            modelBuilder.Entity<Veteriner>().ToTable("Veterinerler");
+
+            // Configure One-to-Many Relationship: One Adopter (Sahiplenen) has many Adoption Requests
+            modelBuilder.Entity<AdoptionRequest>()
+                .HasOne(ar => ar.Sahiplenen)
+                .WithMany(s => s.AdoptionRequests)
+                .HasForeignKey(ar => ar.SahiplenenId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             // Configure One-to-Many Relationship: One Animal has many Adoption Requests
@@ -59,6 +79,20 @@ namespace BarinakYonetimSistemi.Data
             modelBuilder.Entity<Animal>()
                 .Property(a => a.Kilo)
                 .HasPrecision(5, 2);
+
+            // T.C. Kimlik numarasi kisinin dogal anahtaridir; sistemde bir kez kayitli olabilir.
+            modelBuilder.Entity<Kisi>()
+                .HasIndex(k => k.TCKimlik)
+                .IsUnique();
+
+            // Diploma numarasi da veterinerler arasinda benzersizdir.
+            modelBuilder.Entity<Veteriner>()
+                .HasIndex(v => v.DiplomaNo)
+                .IsUnique();
+
+            modelBuilder.Entity<Personel>()
+                .Property(p => p.Maas)
+                .HasPrecision(10, 2);
 
             // Seed Species (Tur)
             modelBuilder.Entity<Tur>().HasData(
@@ -244,6 +278,106 @@ namespace BarinakYonetimSistemi.Data
                     AdoptionStatus = "Sahiplendirilebilir",
                     Description = "Siyah tüylü, enerjik ve oyun seven bir Labrador. Koşmayı ve açık havayı çok seviyor, aktif ailelere ideal.",
                     ImageUrl = "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&auto=format&fit=crop"
+                }
+            );
+
+            // Seed Adopters (Sahiplenen) - Kisiler + Sahiplenenler tablolarina yazilir
+            modelBuilder.Entity<Sahiplenen>().HasData(
+                new Sahiplenen
+                {
+                    KisiId = 1,
+                    TCKimlik = "10000000001",
+                    AdSoyad = "Elif Yilmaz",
+                    Email = "elif.yilmaz@ornek.com",
+                    Telefon = "0555 111 22 33",
+                    Adres = "Kadikoy / Istanbul",
+                    EvTipi = "Apartman Dairesi",
+                    BahceVarMi = false,
+                    OncekiDeneyim = "Cocuklugundan beri kedi besliyor, son 6 yildir bir tekir sahibi."
+                },
+                new Sahiplenen
+                {
+                    KisiId = 2,
+                    TCKimlik = "10000000002",
+                    AdSoyad = "Mert Aydin",
+                    Email = "mert.aydin@ornek.com",
+                    Telefon = "0533 444 55 66",
+                    Adres = "Cankaya / Ankara",
+                    EvTipi = "Mustakil Ev",
+                    BahceVarMi = true,
+                    OncekiDeneyim = "Buyuk irk kopek deneyimi var, bahceli evde iki kangal buyuttu."
+                },
+                new Sahiplenen
+                {
+                    KisiId = 3,
+                    TCKimlik = "10000000003",
+                    AdSoyad = "Zeynep Kara",
+                    Email = "zeynep.kara@ornek.com",
+                    Telefon = "0542 777 88 99",
+                    Adres = "Nilufer / Bursa",
+                    EvTipi = "Villa",
+                    BahceVarMi = true,
+                    OncekiDeneyim = null
+                }
+            );
+
+            // Seed Staff (Personel) - Kisiler + Personeller tablolarina yazilir
+            modelBuilder.Entity<Personel>().HasData(
+                new Personel
+                {
+                    KisiId = 4,
+                    TCKimlik = "10000000004",
+                    AdSoyad = "Hakan Demir",
+                    Email = "hakan.demir@barinak.com",
+                    Telefon = "0530 123 45 67",
+                    Adres = "Kecioren / Ankara",
+                    IseGirisTarihi = new DateTime(2023, 2, 13),
+                    Maas = 42500.00m,
+                    Pozisyon = "Barinak Sorumlusu"
+                },
+                new Personel
+                {
+                    KisiId = 5,
+                    TCKimlik = "10000000005",
+                    AdSoyad = "Selin Ozturk",
+                    Email = "selin.ozturk@barinak.com",
+                    Telefon = "0537 234 56 78",
+                    Adres = "Bornova / Izmir",
+                    IseGirisTarihi = new DateTime(2024, 9, 2),
+                    Maas = 31000.00m,
+                    Pozisyon = "Bakim Personeli"
+                }
+            );
+
+            // Seed Veterinarians (Veteriner) - Kisiler + Personeller + Veterinerler tablolarinin ucune birden yazilir
+            modelBuilder.Entity<Veteriner>().HasData(
+                new Veteriner
+                {
+                    KisiId = 6,
+                    TCKimlik = "10000000006",
+                    AdSoyad = "Dr. Ayse Korkmaz",
+                    Email = "ayse.korkmaz@barinak.com",
+                    Telefon = "0545 345 67 89",
+                    Adres = "Besiktas / Istanbul",
+                    IseGirisTarihi = new DateTime(2022, 6, 20),
+                    Maas = 68000.00m,
+                    Pozisyon = "Bas Veteriner Hekim",
+                    DiplomaNo = "VET-2015-04412",
+                    Uzmanlik = "Kucuk Hayvan Cerrahisi"
+                },
+                new Veteriner
+                {
+                    KisiId = 7,
+                    TCKimlik = "10000000007",
+                    AdSoyad = "Dr. Emre Sahin",
+                    Email = "emre.sahin@barinak.com",
+                    Telefon = "0538 456 78 90",
+                    Adres = "Selcuklu / Konya",
+                    IseGirisTarihi = new DateTime(2025, 1, 6),
+                    Maas = 55000.00m,
+                    Pozisyon = "Veteriner Hekim",
+                    DiplomaNo = "VET-2021-09876",
+                    Uzmanlik = "Ic Hastaliklari"
                 }
             );
         }

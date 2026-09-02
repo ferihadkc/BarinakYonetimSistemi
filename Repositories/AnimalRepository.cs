@@ -60,6 +60,7 @@ namespace BarinakYonetimSistemi.Repositories
         public async Task<IEnumerable<AdoptionRequest>> GetAdoptionRequestsAsync()
         {
             return await _context.AdoptionRequests
+                .Include(ar => ar.Sahiplenen)
                 .Include(ar => ar.Animal)
                     .ThenInclude(a => a!.Irk)
                         .ThenInclude(i => i!.Tur)
@@ -70,6 +71,7 @@ namespace BarinakYonetimSistemi.Repositories
         public async Task<AdoptionRequest?> GetAdoptionRequestByIdAsync(int id)
         {
             return await _context.AdoptionRequests
+                .Include(ar => ar.Sahiplenen)
                 .Include(ar => ar.Animal)
                     .ThenInclude(a => a!.Irk)
                         .ThenInclude(i => i!.Tur)
@@ -103,6 +105,19 @@ namespace BarinakYonetimSistemi.Repositories
             return await _context.Turler
                 .OrderBy(t => t.TurAdi)
                 .ToListAsync();
+        }
+
+        // --- Person Operations (Kisi hiyerarsisi) ---
+
+        public async Task<Sahiplenen?> GetSahiplenenByTcKimlikAsync(string tcKimlik)
+        {
+            return await _context.Sahiplenenler
+                .FirstOrDefaultAsync(s => s.TCKimlik == tcKimlik);
+        }
+
+        public async Task AddSahiplenenAsync(Sahiplenen sahiplenen)
+        {
+            await _context.Sahiplenenler.AddAsync(sahiplenen);
         }
 
         // --- Save Changes ---

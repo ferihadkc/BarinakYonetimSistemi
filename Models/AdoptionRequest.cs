@@ -7,25 +7,12 @@ namespace BarinakYonetimSistemi.Models
     {
         public int Id { get; set; }
 
-        [Required(ErrorMessage = "Ad Soyad alanı zorunludur.")]
-        [Display(Name = "Ad Soyad")]
-        public string RequesterName { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "E-posta adresi zorunludur.")]
-        [EmailAddress(ErrorMessage = "Geçersiz e-posta adresi.")]
-        [Display(Name = "E-posta")]
-        public string RequesterEmail { get; set; } = string.Empty;
-
-        [Required(ErrorMessage = "Telefon numarası zorunludur.")]
-        [Phone(ErrorMessage = "Geçersiz telefon numarası.")]
-        [Display(Name = "Telefon")]
-        public string RequesterPhone { get; set; } = string.Empty;
-
         [Required]
         [Display(Name = "Başvuru Tarihi")]
         public DateTime RequestDate { get; set; } = DateTime.Now;
 
         [Required]
+        [StringLength(30)]
         [Display(Name = "Başvuru Durumu")]
         public string Status { get; set; } = "Beklemede"; // Beklemede, Onaylandı, Reddedildi
 
@@ -37,7 +24,14 @@ namespace BarinakYonetimSistemi.Models
         [Display(Name = "Sahiplenilecek Hayvan")]
         public int AnimalId { get; set; }
 
-        // Navigation Property
+        // Foreign key to Sahiplenen: başvuran kişi artık Kisi hiyerarşisinde tutuluyor.
+        [Required]
+        [Display(Name = "Başvuran Kişi")]
+        public int SahiplenenId { get; set; }
+
+        // Navigation Properties
         public virtual Animal? Animal { get; set; }
+
+        public virtual Sahiplenen? Sahiplenen { get; set; }
     }
 }

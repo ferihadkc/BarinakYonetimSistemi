@@ -40,25 +40,19 @@ namespace BarinakYonetimSistemi.Migrations
                     b.Property<DateTime>("RequestDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("RequesterEmail")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RequesterName")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("RequesterPhone")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int>("SahiplenenId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("AnimalId");
+
+                    b.HasIndex("SahiplenenId");
 
                     b.ToTable("AdoptionRequests", (string)null);
                 });
@@ -392,6 +386,49 @@ namespace BarinakYonetimSistemi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Kisi", b =>
+                {
+                    b.Property<int>("KisiId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KisiId"));
+
+                    b.Property<string>("AdSoyad")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Adres")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("TCKimlik")
+                        .IsRequired()
+                        .HasMaxLength(11)
+                        .HasColumnType("nvarchar(11)");
+
+                    b.Property<string>("Telefon")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.HasKey("KisiId");
+
+                    b.HasIndex("TCKimlik")
+                        .IsUnique();
+
+                    b.ToTable("Kisiler", (string)null);
+
+                    b.UseTptMappingStrategy();
+                });
+
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Tur", b =>
                 {
                     b.Property<int>("TurId")
@@ -435,6 +472,158 @@ namespace BarinakYonetimSistemi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Personel", b =>
+                {
+                    b.HasBaseType("BarinakYonetimSistemi.Models.Kisi");
+
+                    b.Property<DateTime>("IseGirisTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Maas")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Pozisyon")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.ToTable("Personeller", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            KisiId = 4,
+                            AdSoyad = "Hakan Demir",
+                            Adres = "Kecioren / Ankara",
+                            Email = "hakan.demir@barinak.com",
+                            TCKimlik = "10000000004",
+                            Telefon = "0530 123 45 67",
+                            IseGirisTarihi = new DateTime(2023, 2, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Maas = 42500.00m,
+                            Pozisyon = "Barinak Sorumlusu"
+                        },
+                        new
+                        {
+                            KisiId = 5,
+                            AdSoyad = "Selin Ozturk",
+                            Adres = "Bornova / Izmir",
+                            Email = "selin.ozturk@barinak.com",
+                            TCKimlik = "10000000005",
+                            Telefon = "0537 234 56 78",
+                            IseGirisTarihi = new DateTime(2024, 9, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Maas = 31000.00m,
+                            Pozisyon = "Bakim Personeli"
+                        });
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Sahiplenen", b =>
+                {
+                    b.HasBaseType("BarinakYonetimSistemi.Models.Kisi");
+
+                    b.Property<bool>("BahceVarMi")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("EvTipi")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("OncekiDeneyim")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.ToTable("Sahiplenenler", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            KisiId = 1,
+                            AdSoyad = "Elif Yilmaz",
+                            Adres = "Kadikoy / Istanbul",
+                            Email = "elif.yilmaz@ornek.com",
+                            TCKimlik = "10000000001",
+                            Telefon = "0555 111 22 33",
+                            BahceVarMi = false,
+                            EvTipi = "Apartman Dairesi",
+                            OncekiDeneyim = "Cocuklugundan beri kedi besliyor, son 6 yildir bir tekir sahibi."
+                        },
+                        new
+                        {
+                            KisiId = 2,
+                            AdSoyad = "Mert Aydin",
+                            Adres = "Cankaya / Ankara",
+                            Email = "mert.aydin@ornek.com",
+                            TCKimlik = "10000000002",
+                            Telefon = "0533 444 55 66",
+                            BahceVarMi = true,
+                            EvTipi = "Mustakil Ev",
+                            OncekiDeneyim = "Buyuk irk kopek deneyimi var, bahceli evde iki kangal buyuttu."
+                        },
+                        new
+                        {
+                            KisiId = 3,
+                            AdSoyad = "Zeynep Kara",
+                            Adres = "Nilufer / Bursa",
+                            Email = "zeynep.kara@ornek.com",
+                            TCKimlik = "10000000003",
+                            Telefon = "0542 777 88 99",
+                            BahceVarMi = true,
+                            EvTipi = "Villa"
+                        });
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Veteriner", b =>
+                {
+                    b.HasBaseType("BarinakYonetimSistemi.Models.Personel");
+
+                    b.Property<string>("DiplomaNo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Uzmanlik")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.HasIndex("DiplomaNo")
+                        .IsUnique()
+                        .HasFilter("[DiplomaNo] IS NOT NULL");
+
+                    b.ToTable("Veterinerler", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            KisiId = 6,
+                            AdSoyad = "Dr. Ayse Korkmaz",
+                            Adres = "Besiktas / Istanbul",
+                            Email = "ayse.korkmaz@barinak.com",
+                            TCKimlik = "10000000006",
+                            Telefon = "0545 345 67 89",
+                            IseGirisTarihi = new DateTime(2022, 6, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Maas = 68000.00m,
+                            Pozisyon = "Bas Veteriner Hekim",
+                            DiplomaNo = "VET-2015-04412",
+                            Uzmanlik = "Kucuk Hayvan Cerrahisi"
+                        },
+                        new
+                        {
+                            KisiId = 7,
+                            AdSoyad = "Dr. Emre Sahin",
+                            Adres = "Selcuklu / Konya",
+                            Email = "emre.sahin@barinak.com",
+                            TCKimlik = "10000000007",
+                            Telefon = "0538 456 78 90",
+                            IseGirisTarihi = new DateTime(2025, 1, 6, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Maas = 55000.00m,
+                            Pozisyon = "Veteriner Hekim",
+                            DiplomaNo = "VET-2021-09876",
+                            Uzmanlik = "Ic Hastaliklari"
+                        });
+                });
+
             modelBuilder.Entity("BarinakYonetimSistemi.Models.AdoptionRequest", b =>
                 {
                     b.HasOne("BarinakYonetimSistemi.Models.Animal", "Animal")
@@ -443,7 +632,15 @@ namespace BarinakYonetimSistemi.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("BarinakYonetimSistemi.Models.Sahiplenen", "Sahiplenen")
+                        .WithMany("AdoptionRequests")
+                        .HasForeignKey("SahiplenenId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("Animal");
+
+                    b.Navigation("Sahiplenen");
                 });
 
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Animal", b =>
@@ -468,6 +665,33 @@ namespace BarinakYonetimSistemi.Migrations
                     b.Navigation("Tur");
                 });
 
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Personel", b =>
+                {
+                    b.HasOne("BarinakYonetimSistemi.Models.Kisi", null)
+                        .WithOne()
+                        .HasForeignKey("BarinakYonetimSistemi.Models.Personel", "KisiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Sahiplenen", b =>
+                {
+                    b.HasOne("BarinakYonetimSistemi.Models.Kisi", null)
+                        .WithOne()
+                        .HasForeignKey("BarinakYonetimSistemi.Models.Sahiplenen", "KisiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Veteriner", b =>
+                {
+                    b.HasOne("BarinakYonetimSistemi.Models.Personel", null)
+                        .WithOne()
+                        .HasForeignKey("BarinakYonetimSistemi.Models.Veteriner", "KisiId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Animal", b =>
                 {
                     b.Navigation("AdoptionRequests");
@@ -481,6 +705,11 @@ namespace BarinakYonetimSistemi.Migrations
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Tur", b =>
                 {
                     b.Navigation("Irklar");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Sahiplenen", b =>
+                {
+                    b.Navigation("AdoptionRequests");
                 });
 #pragma warning restore 612, 618
         }

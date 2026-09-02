@@ -20,7 +20,7 @@ namespace BarinakYonetimSistemi.Services
         // Adoption Request management
         Task<IEnumerable<AdoptionRequest>> GetAdoptionRequestsAsync();
         Task<AdoptionRequest?> GetAdoptionRequestByIdAsync(int id);
-        Task<bool> SubmitAdoptionRequestAsync(AdoptionRequest request);
+        Task<bool> SubmitAdoptionRequestAsync(AdoptionRequest request, Sahiplenen sahiplenen);
         Task<bool> ApproveAdoptionRequestAsync(int requestId);
         Task<bool> RejectAdoptionRequestAsync(int requestId);
     }

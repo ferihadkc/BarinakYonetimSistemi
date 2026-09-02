@@ -56,11 +56,13 @@ else
                                 }
                             </td>
                             <td>
-                                <span class="fw-bold">@request.RequesterName</span>
+                                <span class="fw-bold">@request.Sahiplenen?.AdSoyad</span>
+                                <span class="d-block small text-muted">TCKN: @request.Sahiplenen?.TCKimlik</span>
                             </td>
                             <td>
-                                <span class="d-block small">📧 @request.RequesterEmail</span>
-                                <span class="d-block small">📞 @request.RequesterPhone</span>
+                                <span class="d-block small">📧 @request.Sahiplenen?.Email</span>
+                                <span class="d-block small">📞 @request.Sahiplenen?.Telefon</span>
+                                <span class="d-block small text-muted">🏠 @request.Sahiplenen?.EvTipi</span>
                             </td>
                             <td>
                                 <span class="small text-muted">@request.RequestDate.ToString("dd.MM.yyyy HH:mm")</span>

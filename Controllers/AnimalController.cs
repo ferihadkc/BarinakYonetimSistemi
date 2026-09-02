@@ -189,23 +189,23 @@ namespace BarinakYonetimSistemi.Controllers
                 return RedirectToAction(nameof(Details), new { id = animal.Id });
             }
 
-            var request = new AdoptionRequest
+            var model = new AdoptionRequestFormViewModel
             {
                 AnimalId = animal.Id,
                 Animal = animal
             };
 
-            return View(request);
+            return View(model);
         }
 
       // POST: Animal/RequestAdoption
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> RequestAdoption(AdoptionRequest request)
+        public async Task<IActionResult> RequestAdoption(AdoptionRequestFormViewModel model)
         {
             // Re-fetch animal so validation can be completed and view gets populated if error occurs
-            var animal = await _animalService.GetAnimalByIdAsync(request.AnimalId);
-            request.Animal = animal;
+            var animal = await _animalService.GetAnimalByIdAsync(model.AnimalId);
+            model.Animal = animal;
 
             // Remove Animal navigation from ModelState check since it's populated on save
             ModelState.Remove("Animal");
@@ -214,8 +214,25 @@ namespace BarinakYonetimSistemi.Controllers
             {
                 try
                 {
-                    request.Id = 0; // Veritabanının Id'yi otomatik ataması için
-                    await _animalService.SubmitAdoptionRequestAsync(request);
+                    var sahiplenen = new Sahiplenen
+                    {
+                        TCKimlik = model.TCKimlik,
+                        AdSoyad = model.AdSoyad,
+                        Email = model.Email,
+                        Telefon = model.Telefon,
+                        Adres = model.Adres,
+                        EvTipi = model.EvTipi,
+                        BahceVarMi = model.BahceVarMi,
+                        OncekiDeneyim = model.OncekiDeneyim
+                    };
+
+                    var request = new AdoptionRequest
+                    {
+                        AnimalId = model.AnimalId,
+                        Notes = model.Notes
+                    };
+
+                    await _animalService.SubmitAdoptionRequestAsync(request, sahiplenen);
                     TempData["SuccessMessage"] = "Sahiplenme talebiniz başarıyla kaydedilmiştir. İnceleme sonrası sizinle iletişime geçilecektir.";
                     return RedirectToAction(nameof(Index));
                 }
@@ -229,7 +246,7 @@ namespace BarinakYonetimSistemi.Controllers
                 }
             }
             
-            return View(request);
+            return View(model);
         }
         // GET: Animal/AdoptionRequests
         public async Task<IActionResult> AdoptionRequests()
