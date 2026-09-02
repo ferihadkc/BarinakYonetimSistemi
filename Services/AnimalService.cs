@@ -184,16 +184,10 @@ namespace BarinakYonetimSistemi.Services
             animal.SahiplendirilmeTarihi = DateTime.Now;
             await _repository.UpdateAnimalAsync(animal);
 
-            // Reject all other pending requests for the same animal
-            var allRequests = await _repository.GetAdoptionRequestsAsync();
-            var otherPendingRequests = allRequests.Where(r => r.AnimalId == animal.Id && r.Id != requestId && r.Status == "Beklemede");
-            foreach (var otherReq in otherPendingRequests)
-            {
-                otherReq.Status = "Reddedildi";
-                otherReq.Notes += " (Bu hayvan başka bir sahiplenme talebi onaylandığı için bu talep otomatik reddedilmiştir.)";
-                await _repository.UpdateAdoptionRequestAsync(otherReq);
-            }
-
+            // Aynı hayvana ait diğer bekleyen talepleri reddetme işi burada YAPILMIYOR:
+            // bu kural veritabanı seviyesinde TR_AdoptionRequests_OnaySonrasiDigerleriniReddet
+            // trigger'ı tarafından garanti ediliyor. Kuralın tek bir yerde durması, uygulama
+            // atlanarak yapılan güncellemelerde de geçerli kalmasını sağlar.
             await _repository.SaveChangesAsync();
             return true;
         }

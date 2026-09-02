@@ -16,7 +16,7 @@ namespace BarinakYonetimSistemi.Models
         public int IrkId { get; set; }
 
         [Required(ErrorMessage = "Yaş zorunludur.")]
-        [Range(0, 100, ErrorMessage = "Geçersiz yaş aralığı.")]
+        [Range(0, 30, ErrorMessage = "Yaş 0-30 aralığında olmalıdır.")] // CK_Animals_Age ile aynı aralık
         [Display(Name = "Yaşı")]
         public int Age { get; set; }
 

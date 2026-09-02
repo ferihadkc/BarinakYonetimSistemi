@@ -165,6 +165,21 @@ namespace BarinakYonetimSistemi.Data
                 .HasForeignKey(ky => ky.KafesId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            // ---- EF Core <-> trigger uyumu ----
+            // EF Core 7+ INSERT/UPDATE sonrasi uretilen anahtari okumak icin "OUTPUT INSERTED" (INTO'suz)
+            // kullanir; SQL Server ise trigger'i olan tablolarda bu formu yasaklar (Msg 334).
+            // HasTrigger cagrisi EF'e tabloda trigger oldugunu bildirir ve EF eski, uyumlu yazma
+            // stratejisine (OUTPUT ... INTO) geri doner. Bu cagri SEMA URETMEZ, yalnizca model bilgisidir.
+            modelBuilder.Entity<AdoptionRequest>()
+                .ToTable(tb =>
+                {
+                    tb.HasTrigger("TR_AdoptionRequests_KritikHayvanEngeli");
+                    tb.HasTrigger("TR_AdoptionRequests_OnaySonrasiDigerleriniReddet");
+                });
+
+            modelBuilder.Entity<Animal>()
+                .ToTable(tb => tb.HasTrigger("TR_Animals_SilmeLogu"));
+
             // A species name may only be registered once
             modelBuilder.Entity<Tur>()
                 .HasIndex(t => t.TurAdi)

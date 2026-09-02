@@ -54,7 +54,14 @@ namespace BarinakYonetimSistemi.Migrations
 
                     b.HasIndex("SahiplenenId");
 
-                    b.ToTable("AdoptionRequests", (string)null);
+                    b.ToTable("AdoptionRequests", null, t =>
+                        {
+                            t.HasTrigger("TR_AdoptionRequests_KritikHayvanEngeli");
+
+                            t.HasTrigger("TR_AdoptionRequests_OnaySonrasiDigerleriniReddet");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
                 });
 
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Animal", b =>
@@ -124,7 +131,12 @@ namespace BarinakYonetimSistemi.Migrations
                         .IsUnique()
                         .HasFilter("[MikrocipNo] IS NOT NULL");
 
-                    b.ToTable("Animals", (string)null);
+                    b.ToTable("Animals", null, t =>
+                        {
+                            t.HasTrigger("TR_Animals_SilmeLogu");
+                        });
+
+                    b.HasAnnotation("SqlServer:UseSqlOutputClause", false);
 
                     b.HasData(
                         new
