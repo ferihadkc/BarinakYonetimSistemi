@@ -481,6 +481,121 @@ namespace BarinakYonetimSistemi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Barinak", b =>
+                {
+                    b.Property<int>("BarinakId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BarinakId"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("Adres")
+                        .IsRequired()
+                        .HasMaxLength(250)
+                        .HasColumnType("nvarchar(250)");
+
+                    b.Property<int>("Kapasite")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Sehir")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("BarinakId");
+
+                    b.ToTable("Barinaklar", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            BarinakId = 1,
+                            Ad = "Ankara Merkez Barinagi",
+                            Adres = "Cubuk Yolu 14. km, Akyurt",
+                            Kapasite = 250,
+                            Sehir = "Ankara"
+                        },
+                        new
+                        {
+                            BarinakId = 2,
+                            Ad = "Izmir Sube Barinagi",
+                            Adres = "Kemalpasa Cad. No:212, Bornova",
+                            Kapasite = 120,
+                            Sehir = "Izmir"
+                        });
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Bolum", b =>
+                {
+                    b.Property<int>("BolumId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("BolumId"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("BarinakId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TurId")
+                        .HasColumnType("int");
+
+                    b.HasKey("BolumId");
+
+                    b.HasIndex("TurId");
+
+                    b.HasIndex("BarinakId", "Ad")
+                        .IsUnique();
+
+                    b.ToTable("Bolumler", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            BolumId = 1,
+                            Ad = "Kedi Evi A",
+                            BarinakId = 1,
+                            TurId = 1
+                        },
+                        new
+                        {
+                            BolumId = 2,
+                            Ad = "Kopek Padogu A",
+                            BarinakId = 1,
+                            TurId = 2
+                        },
+                        new
+                        {
+                            BolumId = 3,
+                            Ad = "Kus Kafesleri",
+                            BarinakId = 1,
+                            TurId = 3
+                        },
+                        new
+                        {
+                            BolumId = 4,
+                            Ad = "Kedi Evi B",
+                            BarinakId = 2,
+                            TurId = 1
+                        },
+                        new
+                        {
+                            BolumId = 5,
+                            Ad = "Kucuk Memeliler",
+                            BarinakId = 2,
+                            TurId = 4
+                        });
+                });
+
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>
                 {
                     b.Property<int>("IrkId")
@@ -577,6 +692,175 @@ namespace BarinakYonetimSistemi.Migrations
                             IrkAdi = "Labrador Retriever",
                             OrtalamaYasamSuresi = 12,
                             TurId = 2
+                        });
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Kafes", b =>
+                {
+                    b.Property<int>("KafesId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("KafesId"));
+
+                    b.Property<int>("BolumId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("KafesNo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("Kapasite")
+                        .HasColumnType("int");
+
+                    b.HasKey("KafesId");
+
+                    b.HasIndex("BolumId", "KafesNo")
+                        .IsUnique();
+
+                    b.ToTable("Kafesler", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            KafesId = 1,
+                            BolumId = 1,
+                            KafesNo = "K-A01",
+                            Kapasite = 2
+                        },
+                        new
+                        {
+                            KafesId = 2,
+                            BolumId = 1,
+                            KafesNo = "K-A02",
+                            Kapasite = 2
+                        },
+                        new
+                        {
+                            KafesId = 3,
+                            BolumId = 2,
+                            KafesNo = "P-A01",
+                            Kapasite = 1
+                        },
+                        new
+                        {
+                            KafesId = 4,
+                            BolumId = 2,
+                            KafesNo = "P-A02",
+                            Kapasite = 3
+                        },
+                        new
+                        {
+                            KafesId = 5,
+                            BolumId = 3,
+                            KafesNo = "KU-01",
+                            Kapasite = 4
+                        },
+                        new
+                        {
+                            KafesId = 6,
+                            BolumId = 4,
+                            KafesNo = "K-B01",
+                            Kapasite = 2
+                        },
+                        new
+                        {
+                            KafesId = 7,
+                            BolumId = 5,
+                            KafesNo = "T-01",
+                            Kapasite = 3
+                        });
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.KafesYerlesim", b =>
+                {
+                    b.Property<int>("HayvanId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("KafesId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("GirisTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("CikisTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("HayvanId", "KafesId", "GirisTarihi");
+
+                    b.HasIndex("KafesId");
+
+                    b.ToTable("KafesYerlesimleri", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            HayvanId = 1,
+                            KafesId = 1,
+                            GirisTarihi = new DateTime(2025, 3, 14, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            HayvanId = 2,
+                            KafesId = 3,
+                            GirisTarihi = new DateTime(2024, 11, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CikisTarihi = new DateTime(2025, 6, 15, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            HayvanId = 2,
+                            KafesId = 4,
+                            GirisTarihi = new DateTime(2025, 6, 15, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            HayvanId = 3,
+                            KafesId = 4,
+                            GirisTarihi = new DateTime(2026, 1, 20, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            HayvanId = 4,
+                            KafesId = 2,
+                            GirisTarihi = new DateTime(2026, 4, 8, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            HayvanId = 5,
+                            KafesId = 5,
+                            GirisTarihi = new DateTime(2025, 6, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            CikisTarihi = new DateTime(2025, 9, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            HayvanId = 6,
+                            KafesId = 7,
+                            GirisTarihi = new DateTime(2026, 2, 17, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            HayvanId = 7,
+                            KafesId = 1,
+                            GirisTarihi = new DateTime(2025, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            HayvanId = 8,
+                            KafesId = 4,
+                            GirisTarihi = new DateTime(2025, 8, 23, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            HayvanId = 9,
+                            KafesId = 5,
+                            GirisTarihi = new DateTime(2026, 3, 30, 0, 0, 0, 0, DateTimeKind.Unspecified)
+                        },
+                        new
+                        {
+                            HayvanId = 10,
+                            KafesId = 3,
+                            GirisTarihi = new DateTime(2026, 5, 19, 0, 0, 0, 0, DateTimeKind.Unspecified)
                         });
                 });
 
@@ -952,6 +1236,25 @@ namespace BarinakYonetimSistemi.Migrations
                     b.Navigation("Veteriner");
                 });
 
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Bolum", b =>
+                {
+                    b.HasOne("BarinakYonetimSistemi.Models.Barinak", "Barinak")
+                        .WithMany("Bolumler")
+                        .HasForeignKey("BarinakId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BarinakYonetimSistemi.Models.Tur", "Tur")
+                        .WithMany("Bolumler")
+                        .HasForeignKey("TurId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Barinak");
+
+                    b.Navigation("Tur");
+                });
+
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>
                 {
                     b.HasOne("BarinakYonetimSistemi.Models.Tur", "Tur")
@@ -961,6 +1264,36 @@ namespace BarinakYonetimSistemi.Migrations
                         .IsRequired();
 
                     b.Navigation("Tur");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Kafes", b =>
+                {
+                    b.HasOne("BarinakYonetimSistemi.Models.Bolum", "Bolum")
+                        .WithMany("Kafesler")
+                        .HasForeignKey("BolumId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Bolum");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.KafesYerlesim", b =>
+                {
+                    b.HasOne("BarinakYonetimSistemi.Models.Animal", "Hayvan")
+                        .WithMany("KafesYerlesimleri")
+                        .HasForeignKey("HayvanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BarinakYonetimSistemi.Models.Kafes", "Kafes")
+                        .WithMany("KafesYerlesimleri")
+                        .HasForeignKey("KafesId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hayvan");
+
+                    b.Navigation("Kafes");
                 });
 
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Tedavi", b =>
@@ -1015,6 +1348,8 @@ namespace BarinakYonetimSistemi.Migrations
 
                     b.Navigation("AsiKayitlari");
 
+                    b.Navigation("KafesYerlesimleri");
+
                     b.Navigation("Tedaviler");
                 });
 
@@ -1023,13 +1358,30 @@ namespace BarinakYonetimSistemi.Migrations
                     b.Navigation("AsiKayitlari");
                 });
 
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Barinak", b =>
+                {
+                    b.Navigation("Bolumler");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Bolum", b =>
+                {
+                    b.Navigation("Kafesler");
+                });
+
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>
                 {
                     b.Navigation("Animals");
                 });
 
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Kafes", b =>
+                {
+                    b.Navigation("KafesYerlesimleri");
+                });
+
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Tur", b =>
                 {
+                    b.Navigation("Bolumler");
+
                     b.Navigation("Irklar");
                 });
 

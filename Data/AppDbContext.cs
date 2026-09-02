@@ -20,6 +20,10 @@ namespace BarinakYonetimSistemi.Data
         public DbSet<AsiTuru> AsiTurleri { get; set; }
         public DbSet<AsiKaydi> AsiKayitlari { get; set; }
         public DbSet<Tedavi> Tedaviler { get; set; }
+        public DbSet<Barinak> Barinaklar { get; set; }
+        public DbSet<Bolum> Bolumler { get; set; }
+        public DbSet<Kafes> Kafesler { get; set; }
+        public DbSet<KafesYerlesim> KafesYerlesimleri { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -110,6 +114,56 @@ namespace BarinakYonetimSistemi.Data
             modelBuilder.Entity<AsiTuru>()
                 .HasIndex(at => at.Ad)
                 .IsUnique();
+
+            // ---- Barinak -> Bolum -> Kafes fiziksel yapisi ----
+            modelBuilder.Entity<Bolum>()
+                .HasOne(b => b.Barinak)
+                .WithMany(ba => ba.Bolumler)
+                .HasForeignKey(b => b.BarinakId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Bolum belirli bir ture tahsis edilir; tur silinirse bolumler etkilenmemeli.
+            modelBuilder.Entity<Bolum>()
+                .HasOne(b => b.Tur)
+                .WithMany(t => t.Bolumler)
+                .HasForeignKey(b => b.TurId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Kafes>()
+                .HasOne(k => k.Bolum)
+                .WithMany(b => b.Kafesler)
+                .HasForeignKey(k => k.BolumId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Ayni barinakta ayni bolum adi iki kez kullanilamaz
+            modelBuilder.Entity<Bolum>()
+                .HasIndex(b => new { b.BarinakId, b.Ad })
+                .IsUnique();
+
+            // Ayni bolumde ayni kafes numarasi iki kez kullanilamaz
+            modelBuilder.Entity<Kafes>()
+                .HasIndex(k => new { k.BolumId, k.KafesNo })
+                .IsUnique();
+
+            // ---- KafesYerlesim: ZAYIF VARLIK + zamansal kayit ----
+            // Uc bilesenli birincil anahtar: (HayvanId, KafesId, GirisTarihi).
+            // GirisTarihi kismi anahtardir: ayni hayvan ayni kafese farkli tarihlerde tekrar girebilir.
+            modelBuilder.Entity<KafesYerlesim>()
+                .HasKey(ky => new { ky.HayvanId, ky.KafesId, ky.GirisTarihi });
+
+            // Identifying relationship: hayvan silinirse yerlesim gecmisi de silinir.
+            modelBuilder.Entity<KafesYerlesim>()
+                .HasOne(ky => ky.Hayvan)
+                .WithMany(a => a.KafesYerlesimleri)
+                .HasForeignKey(ky => ky.HayvanId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            // Kafes tarafi Restrict: gecmis yerlesim kaydi olan bir kafes silinemez.
+            modelBuilder.Entity<KafesYerlesim>()
+                .HasOne(ky => ky.Kafes)
+                .WithMany(k => k.KafesYerlesimleri)
+                .HasForeignKey(ky => ky.KafesId)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // A species name may only be registered once
             modelBuilder.Entity<Tur>()
@@ -463,6 +517,47 @@ namespace BarinakYonetimSistemi.Data
                 new Tedavi { TedaviId = 2, HayvanId = 4, VeterinerId = 7, BaslangicTarihi = new DateTime(2026, 4, 10), BitisTarihi = null, Teshis = "Ust solunum yolu enfeksiyonu", Maliyet = 1250.50m },
                 new Tedavi { TedaviId = 3, HayvanId = 8, VeterinerId = 6, BaslangicTarihi = new DateTime(2025, 8, 25), BitisTarihi = null, Teshis = "On pence ligament yaralanmasi", Maliyet = 6400.00m },
                 new Tedavi { TedaviId = 4, HayvanId = 2, VeterinerId = 7, BaslangicTarihi = new DateTime(2025, 5, 18), BitisTarihi = new DateTime(2025, 6, 2), Teshis = "Deri enfeksiyonu (dermatit)", Maliyet = 900.00m }
+            );
+
+            // Seed Shelters (Barinak)
+            modelBuilder.Entity<Barinak>().HasData(
+                new Barinak { BarinakId = 1, Ad = "Ankara Merkez Barinagi", Adres = "Cubuk Yolu 14. km, Akyurt", Sehir = "Ankara", Kapasite = 250 },
+                new Barinak { BarinakId = 2, Ad = "Izmir Sube Barinagi", Adres = "Kemalpasa Cad. No:212, Bornova", Sehir = "Izmir", Kapasite = 120 }
+            );
+
+            // Seed Sections (Bolum) - her bolum bir ture tahsis edilmis
+            modelBuilder.Entity<Bolum>().HasData(
+                new Bolum { BolumId = 1, BarinakId = 1, Ad = "Kedi Evi A", TurId = 1 },
+                new Bolum { BolumId = 2, BarinakId = 1, Ad = "Kopek Padogu A", TurId = 2 },
+                new Bolum { BolumId = 3, BarinakId = 1, Ad = "Kus Kafesleri", TurId = 3 },
+                new Bolum { BolumId = 4, BarinakId = 2, Ad = "Kedi Evi B", TurId = 1 },
+                new Bolum { BolumId = 5, BarinakId = 2, Ad = "Kucuk Memeliler", TurId = 4 }
+            );
+
+            // Seed Cages (Kafes)
+            modelBuilder.Entity<Kafes>().HasData(
+                new Kafes { KafesId = 1, BolumId = 1, KafesNo = "K-A01", Kapasite = 2 },
+                new Kafes { KafesId = 2, BolumId = 1, KafesNo = "K-A02", Kapasite = 2 },
+                new Kafes { KafesId = 3, BolumId = 2, KafesNo = "P-A01", Kapasite = 1 },
+                new Kafes { KafesId = 4, BolumId = 2, KafesNo = "P-A02", Kapasite = 3 },
+                new Kafes { KafesId = 5, BolumId = 3, KafesNo = "KU-01", Kapasite = 4 },
+                new Kafes { KafesId = 6, BolumId = 4, KafesNo = "K-B01", Kapasite = 2 },
+                new Kafes { KafesId = 7, BolumId = 5, KafesNo = "T-01", Kapasite = 3 }
+            );
+
+            // Seed Cage Placements (KafesYerlesim) - CikisTarihi NULL => hayvan su an o kafeste
+            modelBuilder.Entity<KafesYerlesim>().HasData(
+                new KafesYerlesim { HayvanId = 1, KafesId = 1, GirisTarihi = new DateTime(2025, 3, 14), CikisTarihi = null },
+                new KafesYerlesim { HayvanId = 2, KafesId = 3, GirisTarihi = new DateTime(2024, 11, 2), CikisTarihi = new DateTime(2025, 6, 15) },
+                new KafesYerlesim { HayvanId = 2, KafesId = 4, GirisTarihi = new DateTime(2025, 6, 15), CikisTarihi = null },
+                new KafesYerlesim { HayvanId = 3, KafesId = 4, GirisTarihi = new DateTime(2026, 1, 20), CikisTarihi = null },
+                new KafesYerlesim { HayvanId = 4, KafesId = 2, GirisTarihi = new DateTime(2026, 4, 8), CikisTarihi = null },
+                new KafesYerlesim { HayvanId = 5, KafesId = 5, GirisTarihi = new DateTime(2025, 6, 11), CikisTarihi = new DateTime(2025, 9, 30) },
+                new KafesYerlesim { HayvanId = 6, KafesId = 7, GirisTarihi = new DateTime(2026, 2, 17), CikisTarihi = null },
+                new KafesYerlesim { HayvanId = 7, KafesId = 1, GirisTarihi = new DateTime(2025, 12, 5), CikisTarihi = null },
+                new KafesYerlesim { HayvanId = 8, KafesId = 4, GirisTarihi = new DateTime(2025, 8, 23), CikisTarihi = null },
+                new KafesYerlesim { HayvanId = 9, KafesId = 5, GirisTarihi = new DateTime(2026, 3, 30), CikisTarihi = null },
+                new KafesYerlesim { HayvanId = 10, KafesId = 3, GirisTarihi = new DateTime(2026, 5, 19), CikisTarihi = null }
             );
         }
     }

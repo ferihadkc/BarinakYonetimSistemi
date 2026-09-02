@@ -72,5 +72,8 @@ namespace BarinakYonetimSistemi.Models
 
         // Navigation Property: treatment records belonging to this animal.
         public virtual ICollection<Tedavi> Tedaviler { get; set; } = new List<Tedavi>();
+
+        // Navigation Property: cage placement history (weak entity).
+        public virtual ICollection<KafesYerlesim> KafesYerlesimleri { get; set; } = new List<KafesYerlesim>();
     }
 }

@@ -13,5 +13,8 @@ namespace BarinakYonetimSistemi.Models
 
         // Navigation Property: A single species can have multiple breeds.
         public virtual ICollection<Irk> Irklar { get; set; } = new List<Irk>();
+
+        // Navigation Property: shelter sections allocated to this species.
+        public virtual ICollection<Bolum> Bolumler { get; set; } = new List<Bolum>();
     }
 }
