@@ -287,6 +287,200 @@ namespace BarinakYonetimSistemi.Migrations
                         });
                 });
 
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.AsiKaydi", b =>
+                {
+                    b.Property<int>("HayvanId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DozNo")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AsiTuruId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SonrakiDozTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("Tarih")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("HayvanId", "DozNo");
+
+                    b.HasIndex("AsiTuruId");
+
+                    b.HasIndex("VeterinerId");
+
+                    b.ToTable("AsiKayitlari", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            HayvanId = 1,
+                            DozNo = 1,
+                            AsiTuruId = 3,
+                            SonrakiDozTarihi = new DateTime(2026, 3, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Tarih = new DateTime(2025, 3, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            VeterinerId = 6
+                        },
+                        new
+                        {
+                            HayvanId = 1,
+                            DozNo = 2,
+                            AsiTuruId = 1,
+                            SonrakiDozTarihi = new DateTime(2026, 4, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Tarih = new DateTime(2025, 4, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            VeterinerId = 6
+                        },
+                        new
+                        {
+                            HayvanId = 2,
+                            DozNo = 1,
+                            AsiTuruId = 1,
+                            SonrakiDozTarihi = new DateTime(2025, 11, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Tarih = new DateTime(2024, 11, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            VeterinerId = 6
+                        },
+                        new
+                        {
+                            HayvanId = 2,
+                            DozNo = 2,
+                            AsiTuruId = 2,
+                            SonrakiDozTarihi = new DateTime(2025, 11, 24, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Tarih = new DateTime(2024, 11, 24, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            VeterinerId = 7
+                        },
+                        new
+                        {
+                            HayvanId = 2,
+                            DozNo = 3,
+                            AsiTuruId = 4,
+                            SonrakiDozTarihi = new DateTime(2025, 11, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Tarih = new DateTime(2025, 5, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            VeterinerId = 7
+                        },
+                        new
+                        {
+                            HayvanId = 3,
+                            DozNo = 1,
+                            AsiTuruId = 1,
+                            SonrakiDozTarihi = new DateTime(2027, 1, 27, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Tarih = new DateTime(2026, 1, 27, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            VeterinerId = 6
+                        },
+                        new
+                        {
+                            HayvanId = 4,
+                            DozNo = 1,
+                            AsiTuruId = 3,
+                            SonrakiDozTarihi = new DateTime(2027, 4, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Tarih = new DateTime(2026, 4, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            VeterinerId = 7
+                        },
+                        new
+                        {
+                            HayvanId = 7,
+                            DozNo = 1,
+                            AsiTuruId = 3,
+                            SonrakiDozTarihi = new DateTime(2026, 12, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Tarih = new DateTime(2025, 12, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            VeterinerId = 6
+                        },
+                        new
+                        {
+                            HayvanId = 8,
+                            DozNo = 1,
+                            AsiTuruId = 1,
+                            SonrakiDozTarihi = new DateTime(2026, 8, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Tarih = new DateTime(2025, 8, 30, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            VeterinerId = 6
+                        },
+                        new
+                        {
+                            HayvanId = 8,
+                            DozNo = 2,
+                            AsiTuruId = 2,
+                            SonrakiDozTarihi = new DateTime(2026, 9, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Tarih = new DateTime(2025, 9, 13, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            VeterinerId = 6
+                        },
+                        new
+                        {
+                            HayvanId = 10,
+                            DozNo = 1,
+                            AsiTuruId = 1,
+                            SonrakiDozTarihi = new DateTime(2027, 5, 26, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Tarih = new DateTime(2026, 5, 26, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            VeterinerId = 7
+                        });
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.AsiTuru", b =>
+                {
+                    b.Property<int>("AsiTuruId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AsiTuruId"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<int>("TekrarPeriyoduGun")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ZorunluMu")
+                        .HasColumnType("bit");
+
+                    b.HasKey("AsiTuruId");
+
+                    b.HasIndex("Ad")
+                        .IsUnique();
+
+                    b.ToTable("AsiTurleri", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            AsiTuruId = 1,
+                            Ad = "Kuduz",
+                            TekrarPeriyoduGun = 365,
+                            ZorunluMu = true
+                        },
+                        new
+                        {
+                            AsiTuruId = 2,
+                            Ad = "Karma (DHPPi) - Kopek",
+                            TekrarPeriyoduGun = 365,
+                            ZorunluMu = true
+                        },
+                        new
+                        {
+                            AsiTuruId = 3,
+                            Ad = "Karma (Feline) - Kedi",
+                            TekrarPeriyoduGun = 365,
+                            ZorunluMu = true
+                        },
+                        new
+                        {
+                            AsiTuruId = 4,
+                            Ad = "Bordetella",
+                            TekrarPeriyoduGun = 180,
+                            ZorunluMu = false
+                        },
+                        new
+                        {
+                            AsiTuruId = 5,
+                            Ad = "Leishmania",
+                            TekrarPeriyoduGun = 365,
+                            ZorunluMu = false
+                        });
+                });
+
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>
                 {
                     b.Property<int>("IrkId")
@@ -427,6 +621,83 @@ namespace BarinakYonetimSistemi.Migrations
                     b.ToTable("Kisiler", (string)null);
 
                     b.UseTptMappingStrategy();
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Tedavi", b =>
+                {
+                    b.Property<int>("TedaviId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TedaviId"));
+
+                    b.Property<DateTime>("BaslangicTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("BitisTarihi")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("HayvanId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Maliyet")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
+
+                    b.Property<string>("Teshis")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("VeterinerId")
+                        .HasColumnType("int");
+
+                    b.HasKey("TedaviId");
+
+                    b.HasIndex("HayvanId");
+
+                    b.HasIndex("VeterinerId");
+
+                    b.ToTable("Tedaviler", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            TedaviId = 1,
+                            BaslangicTarihi = new DateTime(2026, 1, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            HayvanId = 3,
+                            Maliyet = 8750.00m,
+                            Teshis = "Trafik kazasi sonrasi coklu kirik",
+                            VeterinerId = 6
+                        },
+                        new
+                        {
+                            TedaviId = 2,
+                            BaslangicTarihi = new DateTime(2026, 4, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            HayvanId = 4,
+                            Maliyet = 1250.50m,
+                            Teshis = "Ust solunum yolu enfeksiyonu",
+                            VeterinerId = 7
+                        },
+                        new
+                        {
+                            TedaviId = 3,
+                            BaslangicTarihi = new DateTime(2025, 8, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            HayvanId = 8,
+                            Maliyet = 6400.00m,
+                            Teshis = "On pence ligament yaralanmasi",
+                            VeterinerId = 6
+                        },
+                        new
+                        {
+                            TedaviId = 4,
+                            BaslangicTarihi = new DateTime(2025, 5, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            BitisTarihi = new DateTime(2025, 6, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            HayvanId = 2,
+                            Maliyet = 900.00m,
+                            Teshis = "Deri enfeksiyonu (dermatit)",
+                            VeterinerId = 7
+                        });
                 });
 
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Tur", b =>
@@ -654,6 +925,33 @@ namespace BarinakYonetimSistemi.Migrations
                     b.Navigation("Irk");
                 });
 
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.AsiKaydi", b =>
+                {
+                    b.HasOne("BarinakYonetimSistemi.Models.AsiTuru", "AsiTuru")
+                        .WithMany("AsiKayitlari")
+                        .HasForeignKey("AsiTuruId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BarinakYonetimSistemi.Models.Animal", "Hayvan")
+                        .WithMany("AsiKayitlari")
+                        .HasForeignKey("HayvanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BarinakYonetimSistemi.Models.Veteriner", "Veteriner")
+                        .WithMany("AsiKayitlari")
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("AsiTuru");
+
+                    b.Navigation("Hayvan");
+
+                    b.Navigation("Veteriner");
+                });
+
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>
                 {
                     b.HasOne("BarinakYonetimSistemi.Models.Tur", "Tur")
@@ -663,6 +961,25 @@ namespace BarinakYonetimSistemi.Migrations
                         .IsRequired();
 
                     b.Navigation("Tur");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Tedavi", b =>
+                {
+                    b.HasOne("BarinakYonetimSistemi.Models.Animal", "Hayvan")
+                        .WithMany("Tedaviler")
+                        .HasForeignKey("HayvanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BarinakYonetimSistemi.Models.Veteriner", "Veteriner")
+                        .WithMany("Tedaviler")
+                        .HasForeignKey("VeterinerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hayvan");
+
+                    b.Navigation("Veteriner");
                 });
 
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Personel", b =>
@@ -695,6 +1012,15 @@ namespace BarinakYonetimSistemi.Migrations
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Animal", b =>
                 {
                     b.Navigation("AdoptionRequests");
+
+                    b.Navigation("AsiKayitlari");
+
+                    b.Navigation("Tedaviler");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.AsiTuru", b =>
+                {
+                    b.Navigation("AsiKayitlari");
                 });
 
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Irk", b =>
@@ -710,6 +1036,13 @@ namespace BarinakYonetimSistemi.Migrations
             modelBuilder.Entity("BarinakYonetimSistemi.Models.Sahiplenen", b =>
                 {
                     b.Navigation("AdoptionRequests");
+                });
+
+            modelBuilder.Entity("BarinakYonetimSistemi.Models.Veteriner", b =>
+                {
+                    b.Navigation("AsiKayitlari");
+
+                    b.Navigation("Tedaviler");
                 });
 #pragma warning restore 612, 618
         }

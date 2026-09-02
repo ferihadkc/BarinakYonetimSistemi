@@ -17,5 +17,10 @@ namespace BarinakYonetimSistemi.Models
         [StringLength(80)]
         [Display(Name = "Uzmanlık Alanı")]
         public string Uzmanlik { get; set; } = string.Empty;
+
+        // Navigation Properties
+        public virtual ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
+
+        public virtual ICollection<Tedavi> Tedaviler { get; set; } = new List<Tedavi>();
     }
 }

@@ -17,6 +17,9 @@ namespace BarinakYonetimSistemi.Data
         public DbSet<Sahiplenen> Sahiplenenler { get; set; }
         public DbSet<Personel> Personeller { get; set; }
         public DbSet<Veteriner> Veterinerler { get; set; }
+        public DbSet<AsiTuru> AsiTurleri { get; set; }
+        public DbSet<AsiKaydi> AsiKayitlari { get; set; }
+        public DbSet<Tedavi> Tedaviler { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -58,6 +61,55 @@ namespace BarinakYonetimSistemi.Data
                 .WithMany(a => a.AdoptionRequests)
                 .HasForeignKey(ar => ar.AnimalId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            // ---- AsiKaydi: ZAYIF VARLIK (weak entity) konfigurasyonu ----
+            // Bilesik birincil anahtar: (HayvanId, DozNo).
+            // HayvanId sahip varliga isaret eden tanimlayici FK, DozNo ise kismi anahtardir.
+            // Bilesik anahtarlarda EF Core hicbir sutuna otomatik deger uretmez; DozNo uygulama
+            // tarafindan verilir. Bu da zayif varligin "kismi anahtar" semantigiyle birebir ortusur.
+            modelBuilder.Entity<AsiKaydi>()
+                .HasKey(ak => new { ak.HayvanId, ak.DozNo });
+
+            // Identifying relationship: hayvan silinirse asi kayitlari da silinir.
+            modelBuilder.Entity<AsiKaydi>()
+                .HasOne(ak => ak.Hayvan)
+                .WithMany(a => a.AsiKayitlari)
+                .HasForeignKey(ak => ak.HayvanId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<AsiKaydi>()
+                .HasOne(ak => ak.AsiTuru)
+                .WithMany(at => at.AsiKayitlari)
+                .HasForeignKey(ak => ak.AsiTuruId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<AsiKaydi>()
+                .HasOne(ak => ak.Veteriner)
+                .WithMany(v => v.AsiKayitlari)
+                .HasForeignKey(ak => ak.VeterinerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // ---- Tedavi: guclu varlik, kendi yapay anahtari var ----
+            modelBuilder.Entity<Tedavi>()
+                .HasOne(t => t.Hayvan)
+                .WithMany(a => a.Tedaviler)
+                .HasForeignKey(t => t.HayvanId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Tedavi>()
+                .HasOne(t => t.Veteriner)
+                .WithMany(v => v.Tedaviler)
+                .HasForeignKey(t => t.VeterinerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Tedavi>()
+                .Property(t => t.Maliyet)
+                .HasPrecision(10, 2);
+
+            // Ayni asi adi iki kez tanimlanamaz
+            modelBuilder.Entity<AsiTuru>()
+                .HasIndex(at => at.Ad)
+                .IsUnique();
 
             // A species name may only be registered once
             modelBuilder.Entity<Tur>()
@@ -379,6 +431,38 @@ namespace BarinakYonetimSistemi.Data
                     DiplomaNo = "VET-2021-09876",
                     Uzmanlik = "Ic Hastaliklari"
                 }
+            );
+
+            // Seed Vaccine Types (AsiTuru)
+            modelBuilder.Entity<AsiTuru>().HasData(
+                new AsiTuru { AsiTuruId = 1, Ad = "Kuduz", ZorunluMu = true, TekrarPeriyoduGun = 365 },
+                new AsiTuru { AsiTuruId = 2, Ad = "Karma (DHPPi) - Kopek", ZorunluMu = true, TekrarPeriyoduGun = 365 },
+                new AsiTuru { AsiTuruId = 3, Ad = "Karma (Feline) - Kedi", ZorunluMu = true, TekrarPeriyoduGun = 365 },
+                new AsiTuru { AsiTuruId = 4, Ad = "Bordetella", ZorunluMu = false, TekrarPeriyoduGun = 180 },
+                new AsiTuru { AsiTuruId = 5, Ad = "Leishmania", ZorunluMu = false, TekrarPeriyoduGun = 365 }
+            );
+
+            // Seed Vaccination Records (AsiKaydi) - bilesik anahtar (HayvanId, DozNo) elle veriliyor
+            modelBuilder.Entity<AsiKaydi>().HasData(
+                new AsiKaydi { HayvanId = 1, DozNo = 1, AsiTuruId = 3, VeterinerId = 6, Tarih = new DateTime(2025, 3, 20), SonrakiDozTarihi = new DateTime(2026, 3, 20) },
+                new AsiKaydi { HayvanId = 1, DozNo = 2, AsiTuruId = 1, VeterinerId = 6, Tarih = new DateTime(2025, 4, 5), SonrakiDozTarihi = new DateTime(2026, 4, 5) },
+                new AsiKaydi { HayvanId = 2, DozNo = 1, AsiTuruId = 1, VeterinerId = 6, Tarih = new DateTime(2024, 11, 10), SonrakiDozTarihi = new DateTime(2025, 11, 10) },
+                new AsiKaydi { HayvanId = 2, DozNo = 2, AsiTuruId = 2, VeterinerId = 7, Tarih = new DateTime(2024, 11, 24), SonrakiDozTarihi = new DateTime(2025, 11, 24) },
+                new AsiKaydi { HayvanId = 2, DozNo = 3, AsiTuruId = 4, VeterinerId = 7, Tarih = new DateTime(2025, 5, 18), SonrakiDozTarihi = new DateTime(2025, 11, 14) },
+                new AsiKaydi { HayvanId = 3, DozNo = 1, AsiTuruId = 1, VeterinerId = 6, Tarih = new DateTime(2026, 1, 27), SonrakiDozTarihi = new DateTime(2027, 1, 27) },
+                new AsiKaydi { HayvanId = 4, DozNo = 1, AsiTuruId = 3, VeterinerId = 7, Tarih = new DateTime(2026, 4, 15), SonrakiDozTarihi = new DateTime(2027, 4, 15) },
+                new AsiKaydi { HayvanId = 7, DozNo = 1, AsiTuruId = 3, VeterinerId = 6, Tarih = new DateTime(2025, 12, 12), SonrakiDozTarihi = new DateTime(2026, 12, 12) },
+                new AsiKaydi { HayvanId = 8, DozNo = 1, AsiTuruId = 1, VeterinerId = 6, Tarih = new DateTime(2025, 8, 30), SonrakiDozTarihi = new DateTime(2026, 8, 30) },
+                new AsiKaydi { HayvanId = 8, DozNo = 2, AsiTuruId = 2, VeterinerId = 6, Tarih = new DateTime(2025, 9, 13), SonrakiDozTarihi = new DateTime(2026, 9, 13) },
+                new AsiKaydi { HayvanId = 10, DozNo = 1, AsiTuruId = 1, VeterinerId = 7, Tarih = new DateTime(2026, 5, 26), SonrakiDozTarihi = new DateTime(2027, 5, 26) }
+            );
+
+            // Seed Treatments (Tedavi) - BitisTarihi NULL ise tedavi hala suruyor
+            modelBuilder.Entity<Tedavi>().HasData(
+                new Tedavi { TedaviId = 1, HayvanId = 3, VeterinerId = 6, BaslangicTarihi = new DateTime(2026, 1, 22), BitisTarihi = null, Teshis = "Trafik kazasi sonrasi coklu kirik", Maliyet = 8750.00m },
+                new Tedavi { TedaviId = 2, HayvanId = 4, VeterinerId = 7, BaslangicTarihi = new DateTime(2026, 4, 10), BitisTarihi = null, Teshis = "Ust solunum yolu enfeksiyonu", Maliyet = 1250.50m },
+                new Tedavi { TedaviId = 3, HayvanId = 8, VeterinerId = 6, BaslangicTarihi = new DateTime(2025, 8, 25), BitisTarihi = null, Teshis = "On pence ligament yaralanmasi", Maliyet = 6400.00m },
+                new Tedavi { TedaviId = 4, HayvanId = 2, VeterinerId = 7, BaslangicTarihi = new DateTime(2025, 5, 18), BitisTarihi = new DateTime(2025, 6, 2), Teshis = "Deri enfeksiyonu (dermatit)", Maliyet = 900.00m }
             );
         }
     }

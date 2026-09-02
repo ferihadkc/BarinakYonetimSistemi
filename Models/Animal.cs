@@ -66,5 +66,11 @@ namespace BarinakYonetimSistemi.Models
 
         // Navigation Property: A single animal can have multiple adoption requests.
         public virtual ICollection<AdoptionRequest> AdoptionRequests { get; set; } = new List<AdoptionRequest>();
+
+        // Navigation Property: vaccination records are weak entities owned by this animal.
+        public virtual ICollection<AsiKaydi> AsiKayitlari { get; set; } = new List<AsiKaydi>();
+
+        // Navigation Property: treatment records belonging to this animal.
+        public virtual ICollection<Tedavi> Tedaviler { get; set; } = new List<Tedavi>();
     }
 }
