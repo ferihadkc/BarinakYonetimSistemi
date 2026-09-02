@@ -18,19 +18,19 @@ builder.Services.AddScoped<IAnimalService, AnimalService>();
 
 var app = builder.Build();
 
-// Automatically initialize and seed the database on startup
+// Apply pending EF Core migrations on startup (creates the database if it does not exist)
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
     try
     {
         var context = services.GetRequiredService<AppDbContext>();
-        context.Database.EnsureCreated(); // Creates database and runs seeds defined in OnModelCreating
+        context.Database.Migrate(); // Applies every pending migration in order, including seed data
     }
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Veritabanı ilklendirilirken bir hata oluştu.");
+        logger.LogError(ex, "Veritabanı migration'ları uygulanırken bir hata oluştu.");
     }
 }
 

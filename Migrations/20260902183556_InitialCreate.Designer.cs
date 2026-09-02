@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BarinakYonetimSistemi.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260610111256_UpdateAnimalImages")]
-    partial class UpdateAnimalImages
+    [Migration("20260902183556_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -118,7 +118,7 @@ namespace BarinakYonetimSistemi.Migrations
                             Breed = "Van Kedisi",
                             Description = "Çok uysal, bembeyaz tüylü ve mavi-yeşil gözlü bir Van kedisi. İnsanlarla arası çok iyidir.",
                             HealthStatus = "Sağlıklı",
-                            ImageUrl = "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=500&q=80",
+                            ImageUrl = "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&auto=format&fit=crop",
                             Name = "Pamuk",
                             Species = "Kedi"
                         },
@@ -130,7 +130,7 @@ namespace BarinakYonetimSistemi.Migrations
                             Breed = "Sivas Kangalı",
                             Description = "Barınağımızın koruyucusu, iriyarı ama çocuklarla oynamayı çok seven dost canlısı bir kangal.",
                             HealthStatus = "Sağlıklı",
-                            ImageUrl = "https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=500&q=80",
+                            ImageUrl = "https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600&auto=format&fit=crop",
                             Name = "Karabaş",
                             Species = "Köpek"
                         },
@@ -142,7 +142,7 @@ namespace BarinakYonetimSistemi.Migrations
                             Breed = "Golden Retriever",
                             Description = "Geçirdiği kaza sonrası tedavisi süren, durumu kritik olan sevimli bir Golden Retriever. Şu an sahiplendirilemez.",
                             HealthStatus = "Kritik",
-                            ImageUrl = "https://images.unsplash.com/photo-1552053831-71594a27632d?w=500&q=80",
+                            ImageUrl = "https://images.unsplash.com/photo-1552053831-71594a27632d?w=600&auto=format&fit=crop",
                             Name = "Şanslı",
                             Species = "Köpek"
                         },
@@ -154,7 +154,7 @@ namespace BarinakYonetimSistemi.Migrations
                             Breed = "British Shorthair",
                             Description = "Gri tüyleri ve sarı gözleriyle bilinen, hafif ürkek ama oyuncu bir kedi. Aşısı yapılıyor.",
                             HealthStatus = "Tedavi Altında",
-                            ImageUrl = "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=500&q=80",
+                            ImageUrl = "https://images.unsplash.com/photo-1533738363-b7f9aef128ce?w=600&auto=format&fit=crop",
                             Name = "Duman",
                             Species = "Kedi"
                         },
@@ -166,7 +166,7 @@ namespace BarinakYonetimSistemi.Migrations
                             Breed = "Muhabbet Kuşu",
                             Description = "Konuşmaya çalışan, cıvıl cıvıl sarı-yeşil renkli çok tatlı bir muhabbet kuşu.",
                             HealthStatus = "Sağlıklı",
-                            ImageUrl = "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=500&q=80",
+                            ImageUrl = "https://images.unsplash.com/photo-1522926193341-e9ffd686c60f?w=600&auto=format&fit=crop",
                             Name = "Fıstık",
                             Species = "Kuş"
                         },
@@ -178,7 +178,7 @@ namespace BarinakYonetimSistemi.Migrations
                             Breed = "Holland Lop",
                             Description = "Sarkık kulağlı, bembeyaz tüylü ve meraklı gözleriyle kalpleri çalan minik bir Holland Lop tavşanı. Çocuklarla harika anlaşır.",
                             HealthStatus = "Sağlıklı",
-                            ImageUrl = "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=500&q=80",
+                            ImageUrl = "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=600&auto=format&fit=crop",
                             Name = "Tavşan Bülül",
                             Species = "Tavşan"
                         },
@@ -190,7 +190,7 @@ namespace BarinakYonetimSistemi.Migrations
                             Breed = "Scottish Fold",
                             Description = "Katlanan kulağları ve yuvarlak yüzüyle son derece sevimli bir Scottish Fold. Sakin bir ev ortamını seviyor.",
                             HealthStatus = "Sağlıklı",
-                            ImageUrl = "https://images.unsplash.com/photo-1598188306155-25b87f9f4985?w=500&q=80",
+                            ImageUrl = "https://images.unsplash.com/photo-1574158622682-e40e69881006?w=600&auto=format&fit=crop",
                             Name = "Minnos",
                             Species = "Kedi"
                         },
@@ -202,7 +202,7 @@ namespace BarinakYonetimSistemi.Migrations
                             Breed = "Alman Çoban Köpeği",
                             Description = "Eski bir arama-kurtarma köpeği. Bir kazada yaíralı bir ön pağından tedavi görüyor. Hâlâ çok zeki ve sadık.",
                             HealthStatus = "Tedavi Altında",
-                            ImageUrl = "https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?w=500&q=80",
+                            ImageUrl = "https://images.unsplash.com/photo-1589941013453-ec89f33b5e95?w=600&auto=format&fit=crop",
                             Name = "Hero",
                             Species = "Köpek"
                         },
@@ -214,7 +214,7 @@ namespace BarinakYonetimSistemi.Migrations
                             Breed = "Afrika Grisi Papagan",
                             Description = "30+ kelime bilen, zeki ve konuşkan bir Afrika Grisi Papagan. Eski sahibi taşındığı için barınağa bırakıldı.",
                             HealthStatus = "Sağlıklı",
-                            ImageUrl = "https://images.unsplash.com/photo-1548767797-d8c844163c4a?w=500&q=80",
+                            ImageUrl = "https://images.unsplash.com/photo-1530041539828-114de669390e?w=600&auto=format&fit=crop",
                             Name = "Kivi",
                             Species = "Kuş"
                         },
@@ -226,7 +226,7 @@ namespace BarinakYonetimSistemi.Migrations
                             Breed = "Labrador Retriever",
                             Description = "Siyah tüylü, enerjik ve oyun seven bir Labrador. Koşmayı ve açık havayı çok seviyor, aktif ailelere ideal.",
                             HealthStatus = "Sağlıklı",
-                            ImageUrl = "https://images.unsplash.com/photo-1579213838346-5e64e45d7b63?w=500&q=80",
+                            ImageUrl = "https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=600&auto=format&fit=crop",
                             Name = "Gölge",
                             Species = "Köpek"
                         });
