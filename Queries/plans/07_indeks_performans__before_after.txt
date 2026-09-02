@@ -1,0 +1,99 @@
+== 07_indeks_performans_demo.sql - INDEKS ONCESI / SONRASI ==
+
+Test tablosu: dbo.PerfTest_AsiKaydi (300.000 satir)
+Test sorgusu:
+SELECT
+    COUNT(*)       AS [KayitSayisi],
+    MIN(Tarih)     AS [EnEski],
+    MAX(Tarih)     AS [EnYeni],
+    COUNT(DISTINCT HayvanId) AS [FarkliHayvan]
+FROM dbo.PerfTest_AsiKaydi
+WHERE AsiTuruId = 3
+  AND Tarih >= '2025-01-01'
+  AND Tarih <  '2025-07-01';
+
+Her olcumden once DBCC DROPCLEANBUFFERS calistirildi (soguk cache).
+
+############################################################
+# 1) INDEKSSIZ  (yalnizca clustered PK var)
+############################################################
+
+-- Operator agaci --
+StmtText                                                                                                                                                                                                                                                                      
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SELECT
+    COUNT(*)       AS [KayitSayisi],
+    MIN(Tarih)     AS [EnEski],
+    MAX(Tarih)     AS [EnYeni],
+    COUNT(DISTINCT HayvanId) AS [FarkliHayvan]
+FROM dbo.PerfTest_AsiKaydi
+WHERE AsiTuruId = 3
+  AND Tarih >= '2025-01-01'
+  AND Tarih <  '2025-07-01';    
+
+(1 rows affected)
+StmtText                                                                                                                                                                                                                                                                                                                                       
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |--Compute Scalar(DEFINE:([Expr1002]=CONVERT_IMPLICIT(int,[globalagg1010],0)))                                                                                                                                                                                                                                                               
+       |--Compute Scalar(DEFINE:([Expr1005]=CONVERT_IMPLICIT(int,[Expr1015],0)))                                                                                                                                                                                                                                                               
+            |--Stream Aggregate(DEFINE:([Expr1015]=Count(*), [globalagg1010]=SUM([partialagg1009]), [Expr1003]=MIN([partialagg1011]), [Expr1004]=MAX([partialagg1012])))                                                                                                                                                                       
+                 |--Hash Match(Aggregate, HASH:([BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[HayvanId]) DEFINE:([partialagg1009]=COUNT(*), [partialagg1011]=MIN([BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[Tarih]), [partialagg1012]=MAX([BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[Tarih])))                                           
+                      |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[PK_PerfTest_AsiKaydi]), WHERE:([BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[AsiTuruId]=(3) AND [BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[Tarih]>='2025-01-01' AND [BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[Tarih]<'2025-07-01')) 
+
+(5 rows affected)
+
+-- IO / sure --
+CPU time = 0 ms, elapsed time = 0 ms.
+CPU time = 0 ms,  elapsed time = 3 ms.
+CPU time = 16 ms,  elapsed time = 3 ms.
+CPU time = 0 ms, elapsed time = 1 ms.
+CPU time = 0 ms, elapsed time = 0 ms.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'PerfTest_AsiKaydi'. Scan count 1, logical reads 9715, physical reads 0, page server reads 0, read-ahead reads 9678, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+CPU time = 31 ms,  elapsed time = 68 ms.
+
+############################################################
+# 2) INDEKS OLUSTURULDU
+#    CREATE NONCLUSTERED INDEX IX_PerfTest_AsiTuru_Tarih
+#        ON dbo.PerfTest_AsiKaydi (AsiTuruId, Tarih) INCLUDE (HayvanId);
+############################################################
+
+############################################################
+# 3) INDEKSLI  (ayni sorgu)
+############################################################
+
+-- Operator agaci --
+StmtText                                                                                                                                                                                                                                                                      
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SELECT
+    COUNT(*)       AS [KayitSayisi],
+    MIN(Tarih)     AS [EnEski],
+    MAX(Tarih)     AS [EnYeni],
+    COUNT(DISTINCT HayvanId) AS [FarkliHayvan]
+FROM dbo.PerfTest_AsiKaydi
+WHERE AsiTuruId = 3
+  AND Tarih >= '2025-01-01'
+  AND Tarih <  '2025-07-01';    
+
+(1 rows affected)
+StmtText                                                                                                                                                                                                                                                                                                                                                     
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |--Compute Scalar(DEFINE:([Expr1002]=CONVERT_IMPLICIT(int,[globalagg1010],0)))                                                                                                                                                                                                                                                                             
+       |--Compute Scalar(DEFINE:([Expr1005]=CONVERT_IMPLICIT(int,[Expr1015],0)))                                                                                                                                                                                                                                                                             
+            |--Stream Aggregate(DEFINE:([Expr1015]=Count(*), [globalagg1010]=SUM([partialagg1009]), [Expr1003]=MIN([partialagg1011]), [Expr1004]=MAX([partialagg1012])))                                                                                                                                                                                     
+                 |--Hash Match(Aggregate, HASH:([BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[HayvanId]) DEFINE:([partialagg1009]=COUNT(*), [partialagg1011]=MIN([BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[Tarih]), [partialagg1012]=MAX([BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[Tarih])))                                                         
+                      |--Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[IX_PerfTest_AsiTuru_Tarih]), SEEK:([BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[AsiTuruId]=(3) AND [BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[Tarih] >= '2025-01-01' AND [BarinakYonetimDb].[dbo].[PerfTest_AsiKaydi].[Tarih] < '2025-07-01') ORDERED FORWARD) 
+
+(5 rows affected)
+
+-- IO / sure --
+CPU time = 0 ms, elapsed time = 0 ms.
+CPU time = 0 ms,  elapsed time = 3 ms.
+CPU time = 0 ms,  elapsed time = 2 ms.
+CPU time = 0 ms, elapsed time = 0 ms.
+CPU time = 0 ms, elapsed time = 2 ms.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Workfile'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'PerfTest_AsiKaydi'. Scan count 1, logical reads 35, physical reads 2, page server reads 0, read-ahead reads 32, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+CPU time = 0 ms,  elapsed time = 3 ms.

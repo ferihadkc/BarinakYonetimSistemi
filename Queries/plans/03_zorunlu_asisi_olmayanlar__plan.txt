@@ -1,0 +1,85 @@
+== 03_zorunlu_asisi_olmayanlar.sql ==
+
+-- Operator agaci (SET SHOWPLAN_TEXT ON) --
+StmtText                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/* =====================================================================
+   SORGU 3 - NOT EXISTS (anti-join)
+   ---------------------------------------------------------------------
+   Soru: Hangi hayvanlarin zorunlu asilarindan biri hic yapilmamis?
+
+   Kullanilan teknikler:
+     - VALUES tablo yapicisi ile tur-asi zorunluluk matrisi (CTE)
+       (Kuduz her ikisine, Karma-Feline kediye, Karma-DHPPi kopege zorunlu)
+     - NOT EXISTS ile anti-join: karsiligi olmayan satirlari bulur.
+       NOT IN'e gore NULL guvenlidir ve genelde daha iyi plan uretir.
+     - Sahiplendirilmis hayvanlar kapsam disi (artik barinakta degiller)
+   ===================================================================== */
+
+WITH TurAsiZorunlulugu AS
+(
+    -- Hangi turde hangi asi zorunlu (domain kurali)
+    SELECT * FROM (VALUES
+        (1, 1),   -- Kedi   -> Kuduz
+        (1, 3),   -- Kedi   -> Karma (Feline)
+        (2, 1),   -- Kopek  -> Kuduz
+        (2, 2)    -- Kopek  -> Karma (DHPPi)
+    ) AS z (TurId, AsiTuruId)
+)
+SELECT
+    a.Id                                            AS [HayvanId],
+    a.Name                                          AS [Ad],
+    t.TurAdi                                        AS [Tur],
+    ast.Ad                                          AS [EksikZorunluAsi],
+    a.HealthStatus                                  AS [SaglikDurumu],
+    CONVERT(varchar(10), a.BarinagaGirisTarihi, 23) AS [BarinagaGiris],
+    DATEDIFF(DAY, a.BarinagaGirisTarihi, CAST(GETDATE() AS date))
+                                                    AS [BarinaktakiGun]
+FROM dbo.Animals AS a
+    INNER JOIN dbo.Irklar AS i   ON i.IrkId = a.IrkId
+    INNER JOIN dbo.Turler AS t   ON t.TurId = i.TurId
+    INNER JOIN TurAsiZorunlulugu AS z   ON z.TurId = t.TurId
+    INNER JOIN dbo.AsiTurleri AS ast    ON ast.AsiTuruId = z.AsiTuruId
+WHERE a.AdoptionStatus <> N'Sahiplendirildi'
+  AND NOT EXISTS (SELECT 1
+                  FROM dbo.AsiKayitlari AS k
+                  WHERE k.HayvanId  = a.Id
+                    AND k.AsiTuruId = z.AsiTuruId)
+ORDER BY [BarinaktakiGun] DESC, a.Name;      
+
+(1 rows affected)
+StmtText                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |--Sort(ORDER BY:([Expr1017] DESC, [a].[Name] ASC))                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
+       |--Compute Scalar(DEFINE:([Expr1017]=datediff(day,[Expr1019],CONVERT_IMPLICIT(datetimeoffset(7),CONVERT(date,getdate(),0),0))))                                                                                                                                                                                                                                                                                                                                                                                 
+            |--Nested Loops(Inner Join, OUTER REFERENCES:([Union1012]))                                                                                                                                                                                                                                                                                                                                                                                                                                                
+                 |--Nested Loops(Left Anti Semi Join, OUTER REFERENCES:([a].[Id], [Union1012]))                                                                                                                                                                                                                                                                                                                                                                                                                        
+                 |    |--Nested Loops(Inner Join, WHERE:([BarinakYonetimDb].[dbo].[Irklar].[IrkId] as [i].[IrkId]=[BarinakYonetimDb].[dbo].[Animals].[IrkId] as [a].[IrkId]))                                                                                                                                                                                                                                                                                                                                          
+                 |    |    |--Nested Loops(Inner Join, WHERE:([BarinakYonetimDb].[dbo].[Turler].[TurId] as [t].[TurId]=[Union1011]))                                                                                                                                                                                                                                                                                                                                                                                   
+                 |    |    |    |--Nested Loops(Inner Join, OUTER REFERENCES:([t].[TurId]))                                                                                                                                                                                                                                                                                                                                                                                                                            
+                 |    |    |    |    |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Turler].[PK_Turler] AS [t]), SEEK:([t].[TurId] >= (1) AND [t].[TurId] <= (2)) ORDERED FORWARD)                                                                                                                                                                                                                                                                                                                          
+                 |    |    |    |    |--Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Irklar].[IX_Irklar_TurId_IrkAdi] AS [i]), SEEK:([i].[TurId]=[BarinakYonetimDb].[dbo].[Turler].[TurId] as [t].[TurId]),  WHERE:([BarinakYonetimDb].[dbo].[Irklar].[TurId] as [i].[TurId]>=(1) AND [BarinakYonetimDb].[dbo].[Irklar].[TurId] as [i].[TurId]<=(2)) ORDERED FORWARD)                                                                                                                                                  
+                 |    |    |    |--Constant Scan(VALUES:(((1),(1)),((1),(3)),((2),(1)),((2),(2))))                                                                                                                                                                                                                                                                                                                                                                                                                     
+                 |    |    |--Compute Scalar(DEFINE:([Expr1016]=CONVERT(varchar(10),[BarinakYonetimDb].[dbo].[Animals].[BarinagaGirisTarihi] as [a].[BarinagaGirisTarihi],23), [Expr1019]=CONVERT_IMPLICIT(datetimeoffset(7),[BarinakYonetimDb].[dbo].[Animals].[BarinagaGirisTarihi] as [a].[BarinagaGirisTarihi],0)))                                                                                                                                                                                                
+                 |    |         |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[PK_Animals] AS [a]), WHERE:([BarinakYonetimDb].[dbo].[Animals].[AdoptionStatus] as [a].[AdoptionStatus]<>N'Sahiplendirildi'))                                                                                                                                                                                                                                                                                      
+                 |    |--Top(TOP EXPRESSION:((1)))                                                                                                                                                                                                                                                                                                                                                                                                                                                                     
+                 |         |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[AsiKayitlari].[PK_AsiKayitlari] AS [k]), WHERE:([BarinakYonetimDb].[dbo].[AsiKayitlari].[HayvanId] as [k].[HayvanId]=[BarinakYonetimDb].[dbo].[Animals].[Id] as [a].[Id] AND [BarinakYonetimDb].[dbo].[AsiKayitlari].[AsiTuruId] as [k].[AsiTuruId]=[Union1012] AND [BarinakYonetimDb].[dbo].[AsiKayitlari].[AsiTuruId] as [k].[AsiTuruId]>=(1) AND [BarinakYonetimDb].[dbo].[AsiKayitlari].[AsiTuruId] as [k].[AsiTuruId]<=(3))) 
+                 |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[AsiTurleri].[PK_AsiTurleri] AS [ast]), SEEK:([ast].[AsiTuruId]=[Union1012]),  WHERE:([BarinakYonetimDb].[dbo].[AsiTurleri].[AsiTuruId] as [ast].[AsiTuruId]>=(1) AND [BarinakYonetimDb].[dbo].[AsiTurleri].[AsiTuruId] as [ast].[AsiTuruId]<=(3)) ORDERED FORWARD)                                                                                                                                                                          
+
+(15 rows affected)
+
+-- Gercek okuma ve sure (SET STATISTICS IO/TIME ON) --
+SQL Server parse and compile time: 
+   CPU time = 0 ms, elapsed time = 12 ms.
+Table 'Worktable'. Scan count 0, logical reads 0, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'AsiTurleri'. Scan count 0, logical reads 22, physical reads 1, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'AsiKayitlari'. Scan count 1, logical reads 77, physical reads 1, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Animals'. Scan count 1, logical reads 96, physical reads 1, page server reads 0, read-ahead reads 2, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Irklar'. Scan count 2, logical reads 4, physical reads 1, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Turler'. Scan count 1, logical reads 2, physical reads 1, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 1 ms.
+SQL Server parse and compile time: 
+   CPU time = 0 ms, elapsed time = 0 ms.
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.

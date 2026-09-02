@@ -1,0 +1,103 @@
+== 02_kendi_turunun_ustunde_yas.sql ==
+
+-- Operator agaci (SET SHOWPLAN_TEXT ON) --
+StmtText                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/* =====================================================================
+   SORGU 2 - Correlated (iliskili) alt sorgu
+   ---------------------------------------------------------------------
+   Soru: Hangi hayvanlar KENDI TURUNUN ortalama yasindan buyuk?
+
+   Kullanilan teknikler:
+     - WHERE icinde correlated subquery: alt sorgu, dis sorgudaki i.TurId
+       degerine bagimli oldugu icin her satir icin yeniden degerlendirilir
+     - Ayni correlated alt sorgu SELECT listesinde de kullanilarak
+       karsilastirma degeri raporlaniyor
+   Not: Alt sorgu dis sorguya bagimli oldugundan tek basina calistirilamaz;
+        klasik "correlated subquery" ornegidir.
+   ===================================================================== */
+
+SELECT
+    a.Id                                            AS [HayvanId],
+    a.Name                                          AS [Ad],
+    t.TurAdi                                        AS [Tur],
+    i.IrkAdi                                        AS [Irk],
+    a.Age                                           AS [Yas],
+    CAST((SELECT AVG(CAST(a2.Age AS decimal(6,2)))
+          FROM dbo.Animals AS a2
+              INNER JOIN dbo.Irklar AS i2 ON i2.IrkId = a2.IrkId
+          WHERE i2.TurId = i.TurId) AS decimal(6,2))
+                                                    AS [TurOrtalamaYas],
+    a.Age - CAST((SELECT AVG(CAST(a2.Age AS decimal(6,2)))
+                  FROM dbo.Animals AS a2
+                      INNER JOIN dbo.Irklar AS i2 ON i2.IrkId = a2.IrkId
+                  WHERE i2.TurId = i.TurId) AS decimal(6,2))
+                                                    AS [OrtalamadanFark],
+    a.HealthStatus                                  AS [SaglikDurumu]
+FROM dbo.Animals AS a
+    INNER JOIN dbo.Irklar AS i ON i.IrkId = a.IrkId
+    INNER JOIN dbo.Turler AS t ON t.TurId = i.TurId
+WHERE a.Age > (SELECT AVG(CAST(a2.Age AS decimal(6,2)))
+               FROM dbo.Animals AS a2
+                   INNER JOIN dbo.Irklar AS i2 ON i2.IrkId = a2.IrkId
+               WHERE i2.TurId = i.TurId)
+ORDER BY t.TurAdi, [OrtalamadanFark] DESC;      
+
+(1 rows affected)
+StmtText                                                                                                                                                                                                                                                                                        
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |--Sort(ORDER BY:([t].[TurAdi] ASC, [Expr1016] DESC))                                                                                                                                                                                                                                         
+       |--Compute Scalar(DEFINE:([Expr1011]=CONVERT(decimal(6,2),[Expr1009],0), [Expr1016]=[Expr1017]-CONVERT(decimal(6,2),[Expr1014],0)))                                                                                                                                                      
+            |--Nested Loops(Left Outer Join, WHERE:([BarinakYonetimDb].[dbo].[Irklar].[TurId] as [i2].[TurId]=[BarinakYonetimDb].[dbo].[Irklar].[TurId] as [i].[TurId]))                                                                                                                        
+                 |--Nested Loops(Left Outer Join, WHERE:([BarinakYonetimDb].[dbo].[Irklar].[TurId] as [i2].[TurId]=[BarinakYonetimDb].[dbo].[Irklar].[TurId] as [i].[TurId]))                                                                                                                   
+                 |    |--Compute Scalar(DEFINE:([Expr1017]=CONVERT_IMPLICIT(decimal(10,0),[BarinakYonetimDb].[dbo].[Animals].[Age] as [a].[Age],0)))                                                                                                                                            
+                 |    |    |--Nested Loops(Inner Join, OUTER REFERENCES:([a].[Id], [Expr1005]))                                                                                                                                                                                                 
+                 |    |         |--Nested Loops(Inner Join, OUTER REFERENCES:([i].[IrkId]))                                                                                                                                                                                                     
+                 |    |         |    |--Nested Loops(Inner Join, OUTER REFERENCES:([i2].[TurId]))                                                                                                                                                                                               
+                 |    |         |    |    |--Nested Loops(Inner Join, OUTER REFERENCES:([i2].[TurId]))                                                                                                                                                                                          
+                 |    |         |    |    |    |--Compute Scalar(DEFINE:([Expr1005]=CASE WHEN [Expr1021]=(0) THEN NULL ELSE [Expr1022]/CONVERT_IMPLICIT(decimal(19,0),[Expr1021],0) END))                                                                                                       
+                 |    |         |    |    |    |    |--Stream Aggregate(GROUP BY:([i2].[TurId]) DEFINE:([Expr1021]=COUNT_BIG([Expr1018]), [Expr1022]=SUM([Expr1018])))                                                                                                                          
+                 |    |         |    |    |    |         |--Compute Scalar(DEFINE:([Expr1018]=CONVERT(decimal(6,2),[BarinakYonetimDb].[dbo].[Animals].[Age] as [a2].[Age],0)))                                                                                                                  
+                 |    |         |    |    |    |              |--Nested Loops(Inner Join, OUTER REFERENCES:([a2].[Id]))                                                                                                                                                                         
+                 |    |         |    |    |    |                   |--Nested Loops(Inner Join, OUTER REFERENCES:([i2].[IrkId]))                                                                                                                                                                 
+                 |    |         |    |    |    |                   |    |--Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Irklar].[IX_Irklar_TurId_IrkAdi] AS [i2]), ORDERED FORWARD)                                                                                                             
+                 |    |         |    |    |    |                   |    |--Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[IX_Animals_IrkId] AS [a2]), SEEK:([a2].[IrkId]=[BarinakYonetimDb].[dbo].[Irklar].[IrkId] as [i2].[IrkId]) ORDERED FORWARD)                                    
+                 |    |         |    |    |    |                   |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[PK_Animals] AS [a2]), SEEK:([a2].[Id]=[BarinakYonetimDb].[dbo].[Animals].[Id] as [a2].[Id]) LOOKUP ORDERED FORWARD)                                      
+                 |    |         |    |    |    |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Turler].[PK_Turler] AS [t]), SEEK:([t].[TurId]=[BarinakYonetimDb].[dbo].[Irklar].[TurId] as [i2].[TurId]) ORDERED FORWARD)                                                             
+                 |    |         |    |    |--Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Irklar].[IX_Irklar_TurId_IrkAdi] AS [i]), SEEK:([i].[TurId]=[BarinakYonetimDb].[dbo].[Irklar].[TurId] as [i2].[TurId]) ORDERED FORWARD)                                                               
+                 |    |         |    |--Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[IX_Animals_IrkId] AS [a]), SEEK:([a].[IrkId]=[BarinakYonetimDb].[dbo].[Irklar].[IrkId] as [i].[IrkId]) ORDERED FORWARD)                                                                          
+                 |    |         |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[PK_Animals] AS [a]), SEEK:([a].[Id]=[BarinakYonetimDb].[dbo].[Animals].[Id] as [a].[Id]),  WHERE:([BarinakYonetimDb].[dbo].[Animals].[Age] as [a].[Age]>[Expr1005]) LOOKUP ORDERED FORWARD) 
+                 |    |--Table Spool                                                                                                                                                                                                                                                            
+                 |         |--Compute Scalar(DEFINE:([Expr1009]=CASE WHEN [Expr1023]=(0) THEN NULL ELSE [Expr1024]/CONVERT_IMPLICIT(decimal(19,0),[Expr1023],0) END))                                                                                                                           
+                 |              |--Stream Aggregate(GROUP BY:([i2].[TurId]) DEFINE:([Expr1023]=COUNT_BIG([Expr1019]), [Expr1024]=SUM([Expr1019])))                                                                                                                                              
+                 |                   |--Compute Scalar(DEFINE:([Expr1019]=CONVERT(decimal(6,2),[BarinakYonetimDb].[dbo].[Animals].[Age] as [a2].[Age],0)))                                                                                                                                      
+                 |                        |--Nested Loops(Inner Join, OUTER REFERENCES:([a2].[Id]))                                                                                                                                                                                             
+                 |                             |--Nested Loops(Inner Join, OUTER REFERENCES:([i2].[IrkId]))                                                                                                                                                                                     
+                 |                             |    |--Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Irklar].[IX_Irklar_TurId_IrkAdi] AS [i2]), ORDERED FORWARD)                                                                                                                                 
+                 |                             |    |--Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[IX_Animals_IrkId] AS [a2]), SEEK:([a2].[IrkId]=[BarinakYonetimDb].[dbo].[Irklar].[IrkId] as [i2].[IrkId]) ORDERED FORWARD)                                                        
+                 |                             |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[PK_Animals] AS [a2]), SEEK:([a2].[Id]=[BarinakYonetimDb].[dbo].[Animals].[Id] as [a2].[Id]) LOOKUP ORDERED FORWARD)                                                          
+                 |--Table Spool                                                                                                                                                                                                                                                                 
+                      |--Compute Scalar(DEFINE:([Expr1014]=CASE WHEN [Expr1025]=(0) THEN NULL ELSE [Expr1026]/CONVERT_IMPLICIT(decimal(19,0),[Expr1025],0) END))                                                                                                                                
+                           |--Stream Aggregate(GROUP BY:([i2].[TurId]) DEFINE:([Expr1025]=COUNT_BIG([Expr1020]), [Expr1026]=SUM([Expr1020])))                                                                                                                                                   
+                                |--Compute Scalar(DEFINE:([Expr1020]=CONVERT(decimal(6,2),[BarinakYonetimDb].[dbo].[Animals].[Age] as [a2].[Age],0)))                                                                                                                                           
+                                     |--Nested Loops(Inner Join, OUTER REFERENCES:([a2].[Id]))                                                                                                                                                                                                  
+                                          |--Nested Loops(Inner Join, OUTER REFERENCES:([i2].[IrkId]))                                                                                                                                                                                          
+                                          |    |--Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Irklar].[IX_Irklar_TurId_IrkAdi] AS [i2]), ORDERED FORWARD)                                                                                                                                      
+                                          |    |--Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[IX_Animals_IrkId] AS [a2]), SEEK:([a2].[IrkId]=[BarinakYonetimDb].[dbo].[Irklar].[IrkId] as [i2].[IrkId]) ORDERED FORWARD)                                                             
+                                          |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[PK_Animals] AS [a2]), SEEK:([a2].[Id]=[BarinakYonetimDb].[dbo].[Animals].[Id] as [a2].[Id]) LOOKUP ORDERED FORWARD)                                                               
+
+(39 rows affected)
+
+-- Gercek okuma ve sure (SET STATISTICS IO/TIME ON) --
+SQL Server parse and compile time: 
+   CPU time = 0 ms, elapsed time = 7 ms.
+Table 'Worktable'. Scan count 2, logical reads 94, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Animals'. Scan count 72, logical reads 464, physical reads 4, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Irklar'. Scan count 8, logical reads 16, physical reads 1, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Turler'. Scan count 0, logical reads 10, physical reads 1, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 1 ms.
+SQL Server parse and compile time: 
+   CPU time = 0 ms, elapsed time = 0 ms.
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.

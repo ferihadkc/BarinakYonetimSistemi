@@ -1,0 +1,17 @@
+== 03_zorunlu_asisi_olmayanlar.sql ==
+
+HayvanId Ad Tur EksikZorunluAsi SaglikDurumu BarinagaGiris BarinaktakiGun
+-------- -- --- --------------- ------------ ------------- --------------
+22 Yumak K�pek Kuduz Tedavi Alt�nda 2025-01-11 599
+28 Cakil K�pek Karma (DHPPi) - Kopek Sa�l�kl� 2025-03-25 526
+24 Zipzip K�pek Kuduz Tedavi Alt�nda 2025-09-18 349
+24 Zipzip K�pek Karma (DHPPi) - Kopek Tedavi Alt�nda 2025-09-18 349
+7 Minnos Kedi Kuduz Sa�l�kl� 2025-12-05 271
+3 �ansl� K�pek Karma (DHPPi) - Kopek Kritik 2026-01-20 225
+18 Findik Kedi Karma (Feline) - Kedi Kritik 2026-01-21 224
+29 Mercan K�pek Karma (DHPPi) - Kopek Sa�l�kl� 2026-02-13 201
+27 Limon K�pek Kuduz Sa�l�kl� 2026-02-26 188
+4 Duman Kedi Kuduz Tedavi Alt�nda 2026-04-08 147
+10 G�lge K�pek Karma (DHPPi) - Kopek Sa�l�kl� 2026-05-19 106
+
+(11 rows affected)

@@ -1,0 +1,107 @@
+== 04_tur_icinde_bekleme_siralamasi.sql ==
+
+-- Operator agaci (SET SHOWPLAN_TEXT ON) --
+StmtText                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+/* =====================================================================
+   SORGU 4 - Window function (RANK / ROW_NUMBER / AVG OVER)
+   ---------------------------------------------------------------------
+   Soru: Her tur icinde en uzun suredir sahiplendirilmeyi bekleyen
+         hayvanlar hangileri? (tur bazinda ilk 3)
+
+   Kullanilan teknikler:
+     - ROW_NUMBER() OVER (PARTITION BY ... ORDER BY ...) -> tur ici siralama
+     - RANK()       OVER (ORDER BY ...)                  -> genel siralama
+     - AVG() ve COUNT() OVER (PARTITION BY ...)          -> grup istatistigi
+       satir detayini kaybetmeden (GROUP BY'in yapamadigi sey)
+     - Pencere fonksiyonlari WHERE'de kullanilamadigi icin disdaki
+       sorguda filtreleniyor (klasik kalip)
+   ===================================================================== */
+
+WITH BekleyenHayvanlar AS
+(
+    SELECT
+        a.Id,
+        a.Name,
+        t.TurAdi,
+        i.IrkAdi,
+        a.HealthStatus,
+        a.AdoptionStatus,
+        a.BarinagaGirisTarihi,
+        DATEDIFF(DAY, a.BarinagaGirisTarihi, CAST(GETDATE() AS date)) AS BekleyenGun
+    FROM dbo.Animals AS a
+        INNER JOIN dbo.Irklar AS i ON i.IrkId = a.IrkId
+        INNER JOIN dbo.Turler AS t ON t.TurId = i.TurId
+    WHERE a.AdoptionStatus <> N'Sahiplendirildi'
+),
+Siralanmis AS
+(
+    SELECT
+        b.*,
+        ROW_NUMBER() OVER (PARTITION BY b.TurAdi ORDER BY b.BekleyenGun DESC, b.Id) AS TurIciSira,
+        RANK()       OVER (                      ORDER BY b.BekleyenGun DESC)       AS GenelSira,
+        COUNT(*)     OVER (PARTITION BY b.TurAdi)                                   AS TurdekiBekleyenSayisi,
+        CAST(AVG(CAST(b.BekleyenGun AS decimal(9,1)))
+             OVER (PARTITION BY b.TurAdi) AS decimal(9,1))                          AS TurOrtBeklemeGun
+    FROM BekleyenHayvanlar AS b
+)
+SELECT
+    s.TurAdi                                        AS [Tur],
+    s.TurIciSira                                    AS [TurIciSira],
+    s.Name                                          AS [Ad],
+    s.IrkAdi                                        AS [Irk],
+    CONVERT(varchar(10), s.BarinagaGirisTarihi, 23) AS [BarinagaGiris],
+    s.BekleyenGun                                   AS [BekleyenGun],
+    s.TurOrtBeklemeGun                              AS [TurOrtBeklemeGun],
+    s.TurdekiBekleyenSayisi                         AS [TurdekiBekleyen],
+    s.GenelSira                                     AS [GenelSira],
+    s.HealthStatus                                  AS [SaglikDurumu]
+FROM Siralanmis AS s
+WHERE s.TurIciSira <= 3
+ORDER BY s.TurAdi, s.TurIciSira;      
+
+(1 rows affected)
+StmtText                                                                                                                                                                                                                                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+  |--Compute Scalar(DEFINE:([Expr1009]=CONVERT(decimal(9,1),[Expr1008],0)))                                                                                                                                                                                                                                                                                                                       
+       |--Filter(WHERE:([Expr1005]<=(3)))                                                                                                                                                                                                                                                                                                                                                         
+            |--Compute Scalar(DEFINE:([Expr1010]=CONVERT(varchar(10),[BarinakYonetimDb].[dbo].[Animals].[BarinagaGirisTarihi] as [a].[BarinagaGirisTarihi],23)))                                                                                                                                                                                                                                  
+                 |--Nested Loops(Inner Join)                                                                                                                                                                                                                                                                                                                                                      
+                      |--Table Spool                                                                                                                                                                                                                                                                                                                                                              
+                      |    |--Segment                                                                                                                                                                                                                                                                                                                                                             
+                      |         |--Sort(ORDER BY:([t].[TurAdi] ASC, [Expr1005] ASC))                                                                                                                                                                                                                                                                                                              
+                      |              |--Sequence Project(DEFINE:([Expr1006]=rank))                                                                                                                                                                                                                                                                                                                
+                      |                   |--Segment                                                                                                                                                                                                                                                                                                                                              
+                      |                        |--Segment                                                                                                                                                                                                                                                                                                                                         
+                      |                             |--Sort(ORDER BY:([Expr1003] DESC))                                                                                                                                                                                                                                                                                                           
+                      |                                  |--Sequence Project(DEFINE:([Expr1005]=row_number))                                                                                                                                                                                                                                                                                      
+                      |                                       |--Segment                                                                                                                                                                                                                                                                                                                          
+                      |                                            |--Sort(ORDER BY:([t].[TurAdi] ASC, [Expr1003] DESC, [a].[Id] ASC))                                                                                                                                                                                                                                                            
+                      |                                                 |--Compute Scalar(DEFINE:([Expr1003]=datediff(day,[Expr1013],CONVERT_IMPLICIT(datetimeoffset(7),CONVERT(date,getdate(),0),0))))                                                                                                                                                                                           
+                      |                                                      |--Nested Loops(Inner Join, OUTER REFERENCES:([i].[TurId]))                                                                                                                                                                                                                                                          
+                      |                                                           |--Nested Loops(Inner Join, OUTER REFERENCES:([a].[IrkId]))                                                                                                                                                                                                                                                     
+                      |                                                           |    |--Compute Scalar(DEFINE:([Expr1012]=CONVERT_IMPLICIT(datetimeoffset(7),[BarinakYonetimDb].[dbo].[Animals].[BarinagaGirisTarihi] as [a].[BarinagaGirisTarihi],0), [Expr1013]=CONVERT_IMPLICIT(datetimeoffset(7),[BarinakYonetimDb].[dbo].[Animals].[BarinagaGirisTarihi] as [a].[BarinagaGirisTarihi],0))) 
+                      |                                                           |    |    |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[PK_Animals] AS [a]), WHERE:([BarinakYonetimDb].[dbo].[Animals].[AdoptionStatus] as [a].[AdoptionStatus]<>N'Sahiplendirildi'))                                                                                                     
+                      |                                                           |    |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Irklar].[PK_Irklar] AS [i]), SEEK:([i].[IrkId]=[BarinakYonetimDb].[dbo].[Animals].[IrkId] as [a].[IrkId]) ORDERED FORWARD)                                                                                                                       
+                      |                                                           |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Turler].[PK_Turler] AS [t]), SEEK:([t].[TurId]=[BarinakYonetimDb].[dbo].[Irklar].[TurId] as [i].[TurId]) ORDERED FORWARD)                                                                                                                             
+                      |--Nested Loops(Inner Join, WHERE:((1)))                                                                                                                                                                                                                                                                                                                                    
+                           |--Compute Scalar(DEFINE:([Expr1007]=CONVERT_IMPLICIT(int,[Expr1018],0), [Expr1008]=CASE WHEN [Expr1019]=(0) THEN NULL ELSE [Expr1020]/CONVERT_IMPLICIT(decimal(19,0),[Expr1019],0) END))                                                                                                                                                                              
+                           |    |--Stream Aggregate(DEFINE:([Expr1018]=Count(*), [Expr1019]=COUNT_BIG(CONVERT(decimal(9,1),datediff(day,[Expr1012],CONVERT_IMPLICIT(datetimeoffset(7),CONVERT(date,getdate(),0),0)),0)), [Expr1020]=SUM(CONVERT(decimal(9,1),datediff(day,[Expr1012],CONVERT_IMPLICIT(datetimeoffset(7),CONVERT(date,getdate(),0),0)),0))))                                       
+                           |         |--Table Spool                                                                                                                                                                                                                                                                                                                                               
+                           |--Table Spool                                                                                                                                                                                                                                                                                                                                                         
+
+(26 rows affected)
+
+-- Gercek okuma ve sure (SET STATISTICS IO/TIME ON) --
+SQL Server parse and compile time: 
+   CPU time = 0 ms, elapsed time = 4 ms.
+Table 'Worktable'. Scan count 3, logical reads 79, physical reads 0, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Turler'. Scan count 0, logical reads 58, physical reads 1, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Irklar'. Scan count 0, logical reads 58, physical reads 1, page server reads 0, read-ahead reads 0, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+Table 'Animals'. Scan count 1, logical reads 4, physical reads 1, page server reads 0, read-ahead reads 2, page server read-ahead reads 0, lob logical reads 0, lob physical reads 0, lob page server reads 0, lob read-ahead reads 0, lob page server read-ahead reads 0.
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
+SQL Server parse and compile time: 
+   CPU time = 0 ms, elapsed time = 0 ms.
+ SQL Server Execution Times:
+   CPU time = 0 ms,  elapsed time = 0 ms.
