@@ -1,0 +1,163 @@
+﻿== 10_barinak_doluluk_ozeti.sql ==
+
+-- Operator agaci (SET SHOWPLAN_TEXT ON) --
+/* =====================================================================
+   SORGU 10 - Ic ice (nested) agregasyon: kafes -> bolum -> barinak
+   ---------------------------------------------------------------------
+   Soru: Barinak bazinda genel doluluk nedir? Ilan edilen kapasite ile
+         kafeslerin gercek toplam kapasitesi tutuyor mu?
+
+   05 numarali sorgudan farki:
+     05 -> GROUPING SETS ile TEK bir gruplamadan farkli detay seviyeleri
+           uretiyordu (kafes satiri + barinak ozeti + genel toplam).
+     10 -> Gercek anlamda IC ICE AGREGASYON yapiyor: bir agregasyonun
+           CIKTISI bir sonraki agregasyonun GIRDISI oluyor.
+
+           KafesDoluluk  : kafes basina 1 satir  (COUNT)
+                 |
+           BolumOzet     : bolum basina 1 satir  (kafes satirlarinin SUM/AVG'i)
+                 |
+           BarinakOzet   : barinak basina 1 satir (bolum satirlarinin SUM/AVG'i)
+
+     Bu yapinin onemi: AVG(AVG) ile AVG(ham veri) AYNI SEY DEGILDIR.
+     Rapor ikisini birden gosteriyor:
+       - DolulukYuzde        : agirlikli oran  = toplam hayvan / toplam kapasite
+       - BolumOrtalamasiYuzde: bolum yuzdelerinin duz ortalamasi
+     Kucuk bir bolum %100 dolu, buyuk bir bolum %20 doluysa bu iki sayi
+     birbirinden belirgin sekilde ayrisir; hangisinin dogru olcu oldugu
+     sorulan soruya baglidir.
+
+   Kullanilan teknikler:
+     - Zincirleme CTE'ler (bir CTE onceki CTE'nin uzerine kuruluyor)
+     - LEFT JOIN + COUNT(sutun): bos kafes/bolum 0 ile temsil edilir
+     - JOIN kosuluna CikisTarihi IS NULL: WHERE'e yazilsa LEFT JOIN
+       INNER JOIN'e donusur ve bos kafesler kaybolurdu
+     - Agregasyonun agregasyonu: SUM(SUM), AVG(AVG), MAX(MAX)
+     - Ilan edilen kapasite ile fiili kapasitenin tutarlilik kontrolu
+     - Raporun sonunda ayrica bolum detayi ve genel toplam satiri
+   ===================================================================== */
+
+WITH KafesDoluluk AS
+(
+    -- 1. SEVIYE: her kafes icin tek satir
+    SELECT
+        k.KafesId                 AS KafesId,
+        k.BolumId                 AS BolumId,
+        k.Kapasite                AS Kapasite,
+        COUNT(y.HayvanId)         AS MevcutHayvan     -- bos kafeste 0
+    FROM dbo.Kafesler AS k
+        LEFT JOIN dbo.KafesYerlesimleri AS y
+               ON y.KafesId = k.KafesId
+              AND y.CikisTarihi IS NULL              -- <-- JOIN kosulunda
+    GROUP BY k.KafesId, k.BolumId, k.Kapasite
+),
+BolumOzet AS
+(
+    -- 2. SEVIYE: kafes satirlari bolum bazinda ozetleniyor
+    SELECT
+        bo.BolumId                          AS BolumId,
+        bo.BarinakId                        AS BarinakId,
+        bo.Ad                               AS BolumAdi,
+        t.TurAdi                            AS Tur,
+        COUNT(kd.KafesId)                   AS KafesSayisi,
+        SUM(CASE WHEN kd.MevcutHayvan = 0 THEN 1 ELSE 0 END)               AS BosKafes,
+        SUM(CASE WHEN kd.MevcutHayvan >= kd.Kapasite THEN 1 ELSE 0 END)    AS DoluKafes,
+        SUM(kd.Kapasite)                    AS Kapasite,
+        SUM(kd.MevcutHayvan)                AS MevcutHayvan,
+        MAX(kd.MevcutHayvan)                AS EnKalabalikKafes,
+        -- Bolum ici doluluk yuzdesi (bir sonraki seviyede ORTALAMASI alinacak)
+        CAST(100.0 * SUM(kd.MevcutHayvan) / NULLIF(SUM(kd.Kapasite), 0) AS decimal(5,1))
+                                            AS BolumDolulukYuzde
+    FROM dbo.Bolumler AS bo
+        INNER JOIN dbo.Turler AS t  ON t.TurId = bo.TurId
+        LEFT  JOIN KafesDoluluk AS kd ON kd.BolumId = bo.BolumId
+    GROUP BY bo.BolumId, bo.BarinakId, bo.Ad, t.TurAdi
+),
+BarinakOzet AS
+(
+    -- 3. SEVIYE: bolum satirlari barinak bazinda ozetleniyor
+    --    Dikkat: burada SUM(SUM(...)) degil, ONCEKI CTE'nin sonuclarinin SUM'i alinir.
+    SELECT
+        b.BarinakId                         AS BarinakId,
+        b.Ad                                AS BarinakAdi,
+        b.Sehir
+
+(1 rows affected)
+  |--Sort(ORDER BY:([Expr1040] DESC, [b].[Ad] ASC))
+       |--Compute Scalar(DEFINE:([Expr1033]=isnull([Expr1026],(0)), [Expr1034]=isnull([Expr1027],(0)), [Expr1035]=isnull([Expr1028],(0)), [Expr1036]=isnull([Expr1029],(0)), [Expr1037]=isnull([Expr1030],(0)), [Expr1038]=CONVERT(decimal(5,1),[Expr1032],0), [Expr1039]=isnull([Expr1029],(0))-isnull([Expr1030],(0)), [Expr1040]=CONVERT(decimal(5,1),(100.0)*CONVERT_IMPLICIT(numeric(10,0),isnull([Expr1030],(0)),0)/CONVERT_IMPLICIT(numeric(10,0),CASE WHEN isnull([Expr1029],(0))=(0) THEN NULL ELSE isnull([Expr1029],(0)) END,0),0), [Expr1041]=[BarinakYonetimDb].[dbo].[Barinaklar].[Kapasite] as [b].[Kapasite]-isnull([Expr1029],(0)), [Expr1042]=CASE WHEN isnull([Expr1029],(0))=(0) THEN N'Kafes tanimlanmamis' ELSE CASE WHEN isnull([Expr1029],(0))>[BarinakYonetimDb].[dbo].[Barinaklar].[Kapasite] as [b].[Kapasite] THEN N'UYARI: kafesler ilan edilen kapasiteyi asiyor' ELSE CASE WHEN isnull([Expr1029],(0))<[BarinakYonetimDb].[dbo].[Barinaklar].[Kapasite] as [b].[Kapasite]/(2) THEN N'Kafes kurulumu yarim kalmis' ELSE N'Tutarli' END END END, [Expr1043]=CASE WHEN isnull([Expr1030],(0))=(0) THEN N'Bos' ELSE CASE WHEN isnull([Expr1030],(0))>=isnull([Expr1029],(0)) THEN N'DOLU' ELSE CASE WHEN (100.0)*CONVERT_IMPLICIT(numeric(10,0),isnull([Expr1030],(0)),0)/CONVERT_IMPLICIT(numeric(10,0),CASE WHEN isnull([Expr1029],(0))=(0) THEN NULL ELSE isnull([Expr1029],(0)) END,0)>=(80.000000000000) THEN N'Kritik doluluk' ELSE N'Uygun' END END END))
+            |--Compute Scalar(DEFINE:([Expr1025]=CONVERT_IMPLICIT(int,[Expr1050],0), [Expr1026]=CASE WHEN [Expr1051]=(0) THEN NULL ELSE [Expr1052] END, [Expr1027]=CASE WHEN [Expr1053]=(0) THEN NULL ELSE [Expr1054] END, [Expr1028]=CASE WHEN [Expr1055]=(0) THEN NULL ELSE [Expr1056] END, [Expr1029]=CASE WHEN [Expr1057]=(0) THEN NULL ELSE [Expr1058] END, [Expr1030]=CASE WHEN [Expr1059]=(0) THEN NULL ELSE [Expr1060] END, [Expr1032]=CASE WHEN [Expr1061]=(0) THEN NULL ELSE [Expr1062]/CONVERT_IMPLICIT(decimal(19,0),[Expr1061],0) END))
+                 |--Stream Aggregate(GROUP BY:([b].[BarinakId]) DEFINE:([Expr1050]=COUNT([Expr1016]), [Expr1051]=COUNT_BIG([Expr1018]), [Expr1052]=SUM([Expr1018]), [Expr1053]=COUNT_BIG([Expr1019]), [Expr1054]=SUM([Expr1019]), [Expr1055]=COUNT_BIG([Expr1020]), [Expr1056]=SUM([Expr1020]), [Expr1057]=COUNT_BIG([Expr1021]), [Expr1058]=SUM([Expr1021]), [Expr1059]=COUNT_BIG([Expr1022]), [Expr1060]=SUM([Expr1022]), [Expr1031]=MAX([Expr1023]), [Expr1061]=COUNT_BIG([Expr1024]), [Expr1062]=SUM([Expr1024]), [b].[Ad]=ANY([BarinakYonetimDb].[dbo].[Barinaklar].[Ad] as [b].[Ad]), [b].[Sehir]=ANY([BarinakYonetimDb].[dbo].[Barinaklar].[Sehir] as [b].[Sehir]), [b].[Kapasite]=ANY([BarinakYonetimDb].[dbo].[Barinaklar].[Kapasite] as [b].[Kapasite])))
+                      |--Nested Loops(Left Outer Join, OUTER REFERENCES:([b].[BarinakId]))
+                           |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Barinaklar].[PK_Barinaklar] AS [b]))
+                           |--Compute Scalar(DEFINE:([Expr1016]=[BarinakYonetimDb].[dbo].[Bolumler].[BolumId] as [bo].[BolumId], [Expr1018]=[Expr1010], [Expr1019]=[Expr1011], [Expr1020]=[Expr1012], [Expr1021]=[Expr1013], [Expr1022]=[Expr1014], [Expr1023]=[Expr1015], [Expr1024]=CONVERT(decimal(5,1),(100.0)*CONVERT_IMPLICIT(numeric(10,0),[Expr1014],0)/CONVERT_IMPLICIT(numeric(10,0),CASE WHEN [Expr1013]=(0) THEN NULL ELSE [Expr1013] END,0),0)))
+                                |--Compute Scalar(DEFINE:([Expr1010]=CONVERT_IMPLICIT(int,[Expr1045],0), [Expr1013]=CASE WHEN [Expr1046]=(0) THEN NULL ELSE [Expr1047] END, [Expr1014]=CASE WHEN [Expr1048]=(0) THEN NULL ELSE [Expr1049] END))
+                                     |--Stream Aggregate(GROUP BY:([bo].[BolumId], [t].[TurAdi]) DEFINE:([Expr1045]=COUNT([Expr1006]), [Expr1011]=SUM(CASE WHEN [Expr1009]=(0) THEN (1) ELSE (0) END), [Expr1012]=SUM(CASE WHEN [Expr1009]>=[Expr1008] THEN (1) ELSE (0) END), [Expr1046]=COUNT_BIG([Expr1008]), [Expr1047]=SUM([Expr1008]), [Expr1048]=COUNT_BIG([Expr1009]), [Expr1049]=SUM([Expr1009]), [Expr1015]=MAX([Expr1009])))
+                                          |--Nested Loops(Left Outer Join, WHERE:([BarinakYonetimDb].[dbo].[Kafesler].[BolumId] as [k].[BolumId]=[BarinakYonetimDb].[dbo].[Bolumler].[BolumId] as [bo].[BolumId]))
+                                               |--Nested Loops(Inner Join, OUTER REFERENCES:([bo].[TurId]))
+                                               |    |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Bolumler].[PK_Bolumler] AS [bo]), WHERE:([BarinakYonetimDb].[dbo].[Bolumler].[BarinakId] as [bo].[BarinakId]=[BarinakYonetimDb].[dbo].[Barinaklar].[BarinakId] as [b].[BarinakId]))
+                                               |    |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Turler].[PK_Turler] AS [t]), SEEK:([t].[TurId]=[BarinakYonetimDb].[dbo].[Bolumler].[TurId] as [bo].[TurId]) ORDERED FORWARD)
+                                               |--Table Spool
+                                                    |--Compute Scalar(DEFINE:([Expr1006]=[BarinakYonetimDb].[dbo].[Kafesler].[KafesId] as [k].[KafesId], [Expr1008]=[BarinakYonetimDb].[dbo].[Kafesler].[Kapasite] as [k].[Kapasite], [Expr1009]=[Expr1005]))
+                                                         |--Compute Scalar(DEFINE:([Expr1005]=CONVERT_IMPLICIT(int,[Expr1044],0)))
+                                                              |--Stream Aggregate(GROUP BY:([k].[KafesId]) DEFINE:([Expr1044]=COUNT([BarinakYonetimDb].[dbo].[KafesYerlesimleri].[HayvanId] as [y].[HayvanId]), [k].[BolumId]=ANY([BarinakYonetimDb].[dbo].[Kafesler].[BolumId] as [k].[BolumId]), [k].[Kapasite]=ANY([BarinakYonetimDb].[dbo].[Kafesler].[Kapasite] as [k].[Kapasite])))
+                                                                   |--Nested Loops(Left Outer Join, WHERE:([BarinakYonetimDb].[dbo].[KafesYerlesimleri].[KafesId] as [y].[KafesId]=[BarinakYonetimDb].[dbo].[Kafesler].[KafesId] as [k].[KafesId]))
+                                                                        |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Kafesler].[PK_Kafesler] AS [k]))
+                                                                        |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[KafesYerlesimleri].[PK_KafesYerlesimleri] AS [y]), WHERE:([BarinakYonetimDb].[dbo].[KafesYerlesimleri].[CikisTarihi] as [y].[CikisTarihi] IS NULL))
+
+(20 rows affected)
+WITH KafesDoluluk AS
+(
+    SELECT k.KafesId, k.BolumId, k.Kapasite, COUNT(y.HayvanId) AS MevcutHayvan
+    FROM dbo.Kafesler AS k
+        LEFT JOIN dbo.KafesYerlesimleri AS y
+               ON y.KafesId = k.KafesId AND y.CikisTarihi IS NULL
+    GROUP BY k.KafesId, k.BolumId, k.Kapasite
+)
+SELECT
+    b.Ad                                AS [Barinak],
+    bo.Ad                               AS [Bolum],
+    t.TurAdi                            AS [Tur],
+    COUNT(kd.KafesId)                   AS [Kafes],
+    ISNULL(SUM(kd.Kapasite), 0)         AS [Kapasite],
+    ISNULL(SUM(kd.MevcutHayvan), 0)     AS [MevcutHayvan],
+    CAST(100.0 * SUM(kd.MevcutHayvan) / NULLIF(SUM(kd.Kapasite), 0) AS decimal(5,1))
+                                        AS [DolulukYuzde],
+    -- Bolumun kendi barinagi icindeki payi (pencere fonksiyonu ile)
+    CAST(100.0 * SUM(kd.MevcutHayvan)
+         / NULLIF(SUM(SUM(kd.MevcutHayvan)) OVER (PARTITION BY b.BarinakId), 0) AS decimal(5,1))
+                                        AS [BarinakIcindekiPayYuzde]
+FROM dbo.Barinaklar AS b
+    INNER JOIN dbo.Bolumler AS bo ON bo.BarinakId = b.BarinakId
+    INNER JOIN dbo.Turler   AS t  ON t.TurId      = bo.TurId
+    LEFT  JOIN KafesDoluluk AS kd ON kd.BolumId   = bo.BolumId
+GROUP BY b.BarinakId, b.Ad, bo.BolumId, bo.Ad, t.TurAdi
+ORDER BY [Barinak], [DolulukYuzde] DESC, [Bolum];
+
+(1 rows affected)
+  |--Sort(ORDER BY:([b].[Ad] ASC, [Expr1017] DESC, [bo].[Ad] ASC))
+       |--Compute Scalar(DEFINE:([Expr1015]=isnull([Expr1011],(0)), [Expr1016]=isnull([Expr1012],(0)), [Expr1017]=CONVERT(decimal(5,1),(100.0)*CONVERT_IMPLICIT(numeric(10,0),[Expr1012],0)/CONVERT_IMPLICIT(numeric(10,0),CASE WHEN [Expr1011]=(0) THEN NULL ELSE [Expr1011] END,0),0), [Expr1018]=CONVERT(decimal(5,1),(100.0)*CONVERT_IMPLICIT(numeric(10,0),[Expr1012],0)/CONVERT_IMPLICIT(numeric(10,0),CASE WHEN [Expr1013]=(0) THEN NULL ELSE [Expr1014] END,0),0)))
+            |--Nested Loops(Inner Join)
+                 |--Table Spool
+                 |    |--Segment
+                 |         |--Sort(ORDER BY:([b].[BarinakId] ASC))
+                 |              |--Compute Scalar(DEFINE:([Expr1010]=CONVERT_IMPLICIT(int,[Expr1020],0), [Expr1011]=CASE WHEN [Expr1021]=(0) THEN NULL ELSE [Expr1022] END, [Expr1012]=CASE WHEN [Expr1023]=(0) THEN NULL ELSE [Expr1024] END))
+                 |                   |--Stream Aggregate(GROUP BY:([bo].[BolumId], [t].[TurAdi]) DEFINE:([Expr1020]=COUNT([Expr1006]), [Expr1021]=COUNT_BIG([Expr1008]), [Expr1022]=SUM([Expr1008]), [Expr1023]=COUNT_BIG([Expr1009]), [Expr1024]=SUM([Expr1009]), [b].[BarinakId]=ANY([BarinakYonetimDb].[dbo].[Barinaklar].[BarinakId] as [b].[BarinakId]), [b].[Ad]=ANY([BarinakYonetimDb].[dbo].[Barinaklar].[Ad] as [b].[Ad]), [bo].[Ad]=ANY([BarinakYonetimDb].[dbo].[Bolumler].[Ad] as [bo].[Ad])))
+                 |                        |--Nested Loops(Left Outer Join, OUTER REFERENCES:([bo].[BolumId]))
+                 |                             |--Nested Loops(Inner Join, OUTER REFERENCES:([bo].[BarinakId]))
+                 |                             |    |--Nested Loops(Inner Join, OUTER REFERENCES:([bo].[TurId]))
+                 |                             |    |    |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Bolumler].[PK_Bolumler] AS [bo]))
+                 |                             |    |    |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Turler].[PK_Turler] AS [t]), SEEK:([t].[TurId]=[BarinakYonetimDb].[dbo].[Bolumler].[TurId] as [bo].[TurId]) ORDERED FORWARD)
+                 |                             |    |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Barinaklar].[PK_Barinaklar] AS [b]), SEEK:([b].[BarinakId]=[BarinakYonetimDb].[dbo].[Bolumler].[BarinakId] as [bo].[BarinakId]) ORDERED FORWARD)
+                 |                             |--Compute Scalar(DEFINE:([Expr1006]=[BarinakYonetimDb].[dbo].[Kafesler].[KafesId] as [k].[KafesId], [Expr1008]=[BarinakYonetimDb].[dbo].[Kafesler].[Kapasite] as [k].[Kapasite], [Expr1009]=[Expr1005]))
+                 |                                  |--Compute Scalar(DEFINE:([Expr1005]=CONVERT_IMPLICIT(int,[Expr1019],0)))
+                 |                                       |--Stream Aggregate(GROUP BY:([k].[KafesId]) DEFINE:([Expr1019]=COUNT([BarinakYonetimDb].[dbo].[KafesYerlesimleri].[HayvanId] as [y].[HayvanId]), [k].[Kapasite]=ANY([BarinakYonetimDb].[dbo].[Kafesler].[Kapasite] as [k].[Kapasite])))
+                 |                                            |--Nested Loops(Left Outer Join, WHERE:([BarinakYonetimDb].[dbo].[KafesYerlesimleri].[KafesId] as [y].[KafesId]=[BarinakYonetimDb].[dbo].[Kafesler].[KafesId] as [k].[KafesId]))
+                 |                                                 |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Kafesler].[PK_Kafesler] AS [k]), WHERE:([BarinakYonetimDb].[dbo].[Kafesler].[BolumId] as [k].[BolumId]=[BarinakYonetimDb].[dbo].[Bolumler].[BolumId] as [bo].[BolumId]))
+                 |                                                 |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[KafesYerlesimleri].[PK_KafesYerlesimleri] AS [y]), WHERE:([BarinakYonetimDb].[dbo].[KafesYerlesimleri].[CikisTarihi] as [y].[CikisTarihi] IS NULL))
+                 |--Nested Loops(Inner Join, WHERE:((1)))
+                      |--Compute Scalar(DEFINE:([Expr1013]=CASE WHEN [Expr1026]=(0) THEN NULL ELSE [Expr1027] END, [Expr1014]=CASE WHEN [Expr1026]=(0) THEN NULL ELSE [Expr1027] END))
+                      |    |--Stream Aggregate(DEFINE:([Expr1026]=COUNT_BIG([Expr1012]), [Expr1027]=SUM([Expr1012])))
+                      |         |--Table Spool
+                      |--Table Spool
+
+(25 rows affected)

@@ -1,0 +1,68 @@
+﻿== 92_eszamanlilik_oturum1_kilidi_tutar.sql + 92_eszamanlilik_oturum2_bloklanir.sql ==
+
+Iki betik AYNI ANDA, iki ayri sqlcmd baglantisinda calistirildi:
+
+  sqlcmd ... -i 92_eszamanlilik_oturum1_kilidi_tutar.sql -o 92_eszamanlilik_oturum1.txt   (arka planda)
+  sqlcmd ... -i 92_eszamanlilik_oturum2_bloklanir.sql    -o 92_eszamanlilik_oturum2.txt
+
+Zaman cizelgesi (asagidaki ciktilardaki [Zaman] sutunlarindan):
+
+  14:26:30.4  OTURUM 1 (SPID 61) kapasiteyi UPDLOCK+HOLDLOCK ile okudu, satirlari yazdi
+  14:26:30.4  OTURUM 2 (SPID 62) kilidi gordu ve ayni transferi denedi -> BEKLEMEYE GIRDI
+  14:26:35.4  OTURUM 2  5005 ms bekledikten sonra Msg 1222 (lock timeout) aldi, ROLLBACK etti
+  14:26:35.5  OTURUM 2  sys.dm_tran_locks: SPID 61'in RangeS-U / RangeX-X kilitleri gorunuyor
+  14:26:45.6  OTURUM 1  ROLLBACK etti, kilitleri birakti
+  14:26:45.6  OTURUM 2  ayni transferi tekrar denedi -> BASARILI (sonra o da ROLLBACK etti)
+
+SONUC: Kapasite kontrolu ile INSERT arasindaki yaris (write skew) kilitlerle
+engellendi. Kafes 10'daki tek bos yere iki oturum ayni anda hayvan yerlestiremedi;
+ikinci oturum birincinin bitmesini beklemek zorunda kaldi.
+
+----------------------------------------------------------------------
+OTURUM 1 CIKTISI (kilidi tutan taraf, SPID 61)
+----------------------------------------------------------------------
+(OTURUM 1) SPID = 61
+Asama|Zaman|SPID|Kapasite|Dolu|BosYer
+-----|-----|----|--------|----|------
+OTURUM 1 - kapasite kilitlenerek okundu|14:26:25.347|61|2|1|1
+Asama|Zaman|TranCount
+-----|-----|---------
+OTURUM 1 - satirlar yazildi, COMMIT EDILMEDI|14:26:25.347|1
+(OTURUM 1) kilit 20 saniye tutuluyor...
+Asama|Zaman|TranCount
+-----|-----|---------
+OTURUM 1 - ROLLBACK edildi, kilitler birakildi|14:26:45.365|0
+
+----------------------------------------------------------------------
+OTURUM 2 CIKTISI (bloklanan taraf, SPID 62)
+----------------------------------------------------------------------
+(OTURUM 2) SPID = 62
+Asama|Zaman|BeklenenMs
+-----|-----|----------
+OTURUM 2 - ADIM 0: oturum 1 kilidi aldi, deneme baslıyor|14:26:30.490|0
+Asama|Zaman|SPID|HataNo|Mesaj|BeklenenMs
+-----|-----|----|------|-----|----------
+OTURUM 2 - ADIM 1: BLOKLANDI|14:26:35.495|62|1222|Lock request time out period exceeded.|5005
+Asama|SPID|Kim|Tablo|KaynakTipi|KilitModu|Durum|Adet
+-----|----|---|-----|----------|---------|-----|----
+OTURUM 2 - ADIM 2: aktif kilitler|61|DIGER OTURUM (kilidi tutan)|Kafesler|KEY|U|GRANT|1
+OTURUM 2 - ADIM 2: aktif kilitler|61|DIGER OTURUM (kilidi tutan)|Kafesler|OBJECT|IX|GRANT|1
+OTURUM 2 - ADIM 2: aktif kilitler|61|DIGER OTURUM (kilidi tutan)|Kafesler|PAGE|IU|GRANT|1
+OTURUM 2 - ADIM 2: aktif kilitler|61|DIGER OTURUM (kilidi tutan)|KafesYerlesimleri|KEY|RangeS-U|GRANT|47
+OTURUM 2 - ADIM 2: aktif kilitler|61|DIGER OTURUM (kilidi tutan)|KafesYerlesimleri|KEY|RangeX-X|GRANT|1
+OTURUM 2 - ADIM 2: aktif kilitler|61|DIGER OTURUM (kilidi tutan)|KafesYerlesimleri|KEY|X|GRANT|2
+OTURUM 2 - ADIM 2: aktif kilitler|61|DIGER OTURUM (kilidi tutan)|KafesYerlesimleri|OBJECT|IX|GRANT|1
+OTURUM 2 - ADIM 2: aktif kilitler|61|DIGER OTURUM (kilidi tutan)|KafesYerlesimleri|PAGE|IX|GRANT|2
+Asama|Zaman|BeklenenMs
+-----|-----|----------
+OTURUM 2 - ADIM 3: oturum 1 kilitleri birakti|14:26:45.645|10098
+Asama|Zaman|Kapasite|OncekiDolu|TranCount
+-----|-----|--------|----------|---------
+OTURUM 2 - ADIM 3: kilit serbest, ayni transfer BASARILI|14:26:45.651|2|1|1
+Asama|TranCount
+-----|---------
+OTURUM 2 - ADIM 3: demo icin ROLLBACK edildi|0
+Asama|ToplamYerlesimSatiri|AcikYerlesim|Kafes10Doluluk
+-----|--------------------|------------|--------------
+OTURUM 2 - ADIM 4: nihai kontrol|46|29|1
+

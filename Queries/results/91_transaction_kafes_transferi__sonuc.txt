@@ -1,0 +1,65 @@
+﻿== 91_transaction_kafes_transferi.sql ==
+
+== BOLUM 0: baslangic durumu ==
+KafesId|KafesNo|Bolum|Kapasite|Dolu|BosYer
+-------|-------|-----|--------|----|------
+1|K-A01|Kedi Evi A|2|2|0
+8|K-C01|Kedi Evi C|3|0|3
+10|K-C03|Kedi Evi C|2|1|1
+Kayit|KafesId|KafesNo|GirisTarihi|CikisTarihi|Durum
+-----|-------|-------|-----------|-----------|-----
+Zeytin (HayvanId 12) yerlesim gecmisi|15|K-D02|2025-05-18|2025-11-08|kapali
+Zeytin (HayvanId 12) yerlesim gecmisi|10|K-C03|2025-11-08|NULL|AKTIF
+ 
+== BOLUM 1: SENARYO (a) - basarili transfer, Kafes 10 -> Kafes 8 ==
+(a) COMMIT edildi.
+Asama|KafesId|KafesNo|GirisTarihi|CikisTarihi|Durum
+-----|-------|-------|-----------|-----------|-----
+(a) sonrasi|15|K-D02|2025-05-18|2025-11-08|kapali
+(a) sonrasi|10|K-C03|2025-11-08|2026-09-03|kapali
+(a) sonrasi|8|K-C01|2026-09-03|NULL|AKTIF
+ 
+== BOLUM 2: SENARYO (b) - hedef kafes dolu, Kafes 8 -> Kafes 1 ==
+Asama|KafesId|CikisTarihi|Durum|TranCount
+-----|-------|-----------|-----|---------
+(b) transaction ICINDE - ROLLBACK oncesi|8|2026-09-04|kapali|1
+Sonuc|HataNo|Mesaj|RollbackOncesiTranCount|XactState
+-----|------|-----|-----------------------|---------
+(b) HATA YAKALANDI|50021|Hedef kafes dolu; kapasite aşılamaz.|1|-1
+Sonuc|RollbackSonrasiTranCount
+-----|------------------------
+(b) ROLLBACK yapildi|0
+Asama|KafesId|KafesNo|GirisTarihi|CikisTarihi|Durum
+-----|-------|-------|-----------|-----------|-----
+(b) sonrasi|15|K-D02|2025-05-18|2025-11-08|kapali
+(b) sonrasi|10|K-C03|2025-11-08|2026-09-03|kapali
+(b) sonrasi|8|K-C01|2026-09-03|NULL|AKTIF
+Kontrol|Kapasite|Dolu
+-------|--------|----
+(b) hedef kafes (1) doluluk - degismedi|2|2
+ 
+== BOLUM 3: SENARYO (c) - beklenmeyen hata (FK ihlali) ==
+Sonuc|HataNo|Mesaj|XactState
+-----|------|-----|---------
+(c) HATA YAKALANDI|547|The INSERT statement conflicted with the FOREIGN KEY constraint "FK_KafesYerlesimleri_Kafesler_KafesId". The conflict oc|-1
+Asama|KafesId|KafesNo|GirisTarihi|CikisTarihi|Durum
+-----|-------|-------|-----------|-----------|-----
+(c) sonrasi|15|K-D02|2025-05-18|2025-11-08|kapali
+(c) sonrasi|10|K-C03|2025-11-08|2026-09-03|kapali
+(c) sonrasi|8|K-C01|2026-09-03|NULL|AKTIF
+ 
+== BOLUM 4: ozet ==
+Senaryo|Sonuc|Etki
+-------|-----|----
+(a) 10 -> 8   : kapasite uygun|COMMIT|Eski kayit kapandi + yeni kayit acildi (2 satir degisti)
+(b) 8  -> 1   : hedef kafes dolu|ROLLBACK|UPDATE yapilmisti, geri alindi (0 satir degisti)
+(c) 8  -> 999 : gecersiz kafes|ROLLBACK|UPDATE yapilmisti, geri alindi (0 satir degisti)
+ 
+== BOLUM 5: demo temizligi ==
+Asama|KafesId|KafesNo|GirisTarihi|CikisTarihi|Durum
+-----|-------|-------|-----------|-----------|-----
+temizlik sonrasi|15|K-D02|2025-05-18|2025-11-08|kapali
+temizlik sonrasi|10|K-C03|2025-11-08|NULL|AKTIF
+ToplamYerlesimSatiri|AcikYerlesim
+--------------------|------------
+46|29

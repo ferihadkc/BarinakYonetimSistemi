@@ -1,0 +1,23 @@
+﻿== 07_aylik_sahiplendirme_trendi.sql ==
+
+Ay|AyAdi|Sahiplendirilen|Kedi|Kopek|Diger|OrtKalisGunu|KumulatifToplam|OncekiAy|Degisim|DegisimYuzde|HareketliOrt3Ay|Trend
+--|-----|---------------|----|-----|-----|------------|---------------|--------|-------|------------|---------------|-----
+2025-04|April 2025|1|1|0|0|212.0|1|NULL|NULL|NULL|1.00|ilk ay
+2025-05|May 2025|0|0|0|0|NULL|1|1|-1|-100.0|.50|Hic sahiplendirme yok
+2025-06|June 2025|0|0|0|0|NULL|1|0|0|NULL|.33|Hic sahiplendirme yok
+2025-07|July 2025|0|0|0|0|NULL|1|0|0|NULL|.00|Hic sahiplendirme yok
+2025-08|August 2025|0|0|0|0|NULL|1|0|0|NULL|.00|Hic sahiplendirme yok
+2025-09|September 2025|2|0|1|1|69.0|3|0|2|NULL|.67|Artis
+2025-10|October 2025|0|0|0|0|NULL|3|2|-2|-100.0|.67|Hic sahiplendirme yok
+2025-11|November 2025|0|0|0|0|NULL|3|0|0|NULL|.67|Hic sahiplendirme yok
+2025-12|December 2025|2|0|2|0|238.5|5|0|2|NULL|.67|Artis
+2026-01|January 2026|0|0|0|0|NULL|5|2|-2|-100.0|.67|Hic sahiplendirme yok
+2026-02|February 2026|1|1|0|0|81.0|6|0|1|NULL|1.00|Artis
+2026-03|March 2026|1|0|1|0|148.0|7|1|0|.0|.67|Sabit
+2026-04|April 2026|1|0|0|1|74.0|8|1|0|.0|1.00|Sabit
+2026-05|May 2026|2|2|0|0|75.5|10|1|1|100.0|1.33|Artis
+2026-06|June 2026|0|0|0|0|NULL|10|2|-2|-100.0|1.00|Hic sahiplendirme yok
+2026-07|July 2026|0|0|0|0|NULL|10|0|0|NULL|.67|Hic sahiplendirme yok
+2026-08|August 2026|1|0|1|0|233.0|11|0|1|NULL|.33|Artis
+
+(17 rows affected)

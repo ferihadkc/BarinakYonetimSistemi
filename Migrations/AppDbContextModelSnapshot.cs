@@ -54,7 +54,7 @@ namespace BarinakYonetimSistemi.Migrations
 
                     b.HasIndex("SahiplenenId");
 
-                    b.ToTable("AdoptionRequests", null, t =>
+                    b.ToTable("AdoptionRequests", t =>
                         {
                             t.HasTrigger("TR_AdoptionRequests_KritikHayvanEngeli");
 
@@ -131,7 +131,7 @@ namespace BarinakYonetimSistemi.Migrations
                         .IsUnique()
                         .HasFilter("[MikrocipNo] IS NOT NULL");
 
-                    b.ToTable("Animals", null, t =>
+                    b.ToTable("Animals", t =>
                         {
                             t.HasTrigger("TR_Animals_SilmeLogu");
                         });
@@ -325,7 +325,7 @@ namespace BarinakYonetimSistemi.Migrations
 
                     b.HasIndex("VeterinerId");
 
-                    b.ToTable("AsiKayitlari", (string)null);
+                    b.ToTable("AsiKayitlari");
 
                     b.HasData(
                         new
@@ -453,7 +453,7 @@ namespace BarinakYonetimSistemi.Migrations
                     b.HasIndex("Ad")
                         .IsUnique();
 
-                    b.ToTable("AsiTurleri", (string)null);
+                    b.ToTable("AsiTurleri");
 
                     b.HasData(
                         new
@@ -521,7 +521,7 @@ namespace BarinakYonetimSistemi.Migrations
 
                     b.HasKey("BarinakId");
 
-                    b.ToTable("Barinaklar", (string)null);
+                    b.ToTable("Barinaklar");
 
                     b.HasData(
                         new
@@ -568,7 +568,7 @@ namespace BarinakYonetimSistemi.Migrations
                     b.HasIndex("BarinakId", "Ad")
                         .IsUnique();
 
-                    b.ToTable("Bolumler", (string)null);
+                    b.ToTable("Bolumler");
 
                     b.HasData(
                         new
@@ -626,7 +626,7 @@ namespace BarinakYonetimSistemi.Migrations
                     b.HasIndex("Ad")
                         .IsUnique();
 
-                    b.ToTable("Etiketler", (string)null);
+                    b.ToTable("Etiketler");
 
                     b.HasData(
                         new
@@ -683,7 +683,7 @@ namespace BarinakYonetimSistemi.Migrations
 
                     b.HasIndex("EtiketId");
 
-                    b.ToTable("HayvanEtiketleri", (string)null);
+                    b.ToTable("HayvanEtiketleri");
 
                     b.HasData(
                         new
@@ -817,7 +817,7 @@ namespace BarinakYonetimSistemi.Migrations
                     b.HasIndex("TurId", "IrkAdi")
                         .IsUnique();
 
-                    b.ToTable("Irklar", (string)null);
+                    b.ToTable("Irklar");
 
                     b.HasData(
                         new
@@ -916,7 +916,7 @@ namespace BarinakYonetimSistemi.Migrations
                     b.HasIndex("BolumId", "KafesNo")
                         .IsUnique();
 
-                    b.ToTable("Kafesler", (string)null);
+                    b.ToTable("Kafesler");
 
                     b.HasData(
                         new
@@ -988,7 +988,7 @@ namespace BarinakYonetimSistemi.Migrations
 
                     b.HasIndex("KafesId");
 
-                    b.ToTable("KafesYerlesimleri", (string)null);
+                    b.ToTable("KafesYerlesimleri");
 
                     b.HasData(
                         new
@@ -1139,7 +1139,7 @@ namespace BarinakYonetimSistemi.Migrations
 
                     b.HasIndex("VeterinerId");
 
-                    b.ToTable("Tedaviler", (string)null);
+                    b.ToTable("Tedaviler");
 
                     b.HasData(
                         new
@@ -1199,7 +1199,7 @@ namespace BarinakYonetimSistemi.Migrations
                     b.HasIndex("TurAdi")
                         .IsUnique();
 
-                    b.ToTable("Turler", (string)null);
+                    b.ToTable("Turler");
 
                     b.HasData(
                         new

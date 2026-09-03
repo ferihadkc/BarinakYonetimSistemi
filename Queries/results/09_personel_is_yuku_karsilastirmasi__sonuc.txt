@@ -1,0 +1,19 @@
+﻿== 09_personel_is_yuku_karsilastirmasi.sql ==
+
+Personel|Pozisyon|Tip|Uzmanlik|Asi|AsiYapilanHayvan|Tedavi|TedaviEdilenHayvan|DevamEden|ToplamIslem|ToplamMaliyet|IsYukuPayiYuzde|Sira|VeterinerSirasi|Kategori|SonAsiTarihi
+--------|--------|---|--------|---|----------------|------|------------------|---------|-----------|-------------|---------------|----|---------------|--------|------------
+Dr. Ayse Korkmaz|Bas Veteriner Hekim|Veteriner|Kucuk Hayvan Cerrahisi|35|23|6|6|4|41|21009.13|38.7|1|1|Yuksek is yuku|2026-08-03
+Dr. Emre Sahin|Veteriner Hekim|Veteriner|Ic Hastaliklari|30|23|5|5|4|35|11576.83|33.0|2|2|Orta is yuku|2026-08-12
+Dr. Irem Yalcin|Veteriner Hekim|Veteriner|Kus ve Egzotik Hayvanlar|26|16|4|4|3|30|6811.94|28.3|3|3|Orta is yuku|2026-08-02
+Hakan Demir|Barinak Sorumlusu|Personel|-|0|0|0|0|0|0|.00|.0|4|NULL|Klinik islem yapmiyor|NULL
+Halil Cetin|Bakim Personeli|Personel|-|0|0|0|0|0|0|.00|.0|4|NULL|Klinik islem yapmiyor|NULL
+Selin Ozturk|Bakim Personeli|Personel|-|0|0|0|0|0|0|.00|.0|4|NULL|Klinik islem yapmiyor|NULL
+
+(6 rows affected)
+Personel|SisirilmisSatirSayisi|GercekAsiSayisi_DISTINCT_ile|GercekTedaviSayisi_DISTINCT_ile
+--------|---------------------|----------------------------|-------------------------------
+Dr. Ayse Korkmaz|210|35|6
+Dr. Emre Sahin|150|30|5
+Dr. Irem Yalcin|104|26|4
+
+(3 rows affected)

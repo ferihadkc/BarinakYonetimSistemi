@@ -1,0 +1,23 @@
+﻿== 10_barinak_doluluk_ozeti.sql ==
+
+Barinak|Sehir|Bolum|Kafes|BosKafes|DoluKafes|FiiliKapasite|MevcutHayvan|BosYer|DolulukYuzde|BolumOrtalamasiYuzde|EnKalabalikKafes|IlanEdilenKapasite|Fark|KapasiteKontrolu|Durum
+-------|-----|-----|-----|--------|---------|-------------|------------|------|------------|--------------------|----------------|------------------|----|----------------|-----
+Izmir Sube Barinagi|Izmir|2|2|0|2|5|5|0|100.0|100.0|3|120|115|Kafes kurulumu yarim kalmis|DOLU
+Ankara Merkez Barinagi|Ankara|5|11|3|6|27|16|11|59.3|71.1|4|250|223|Kafes kurulumu yarim kalmis|Uygun
+Bursa Bolge Barinagi|Bursa|3|7|2|1|20|8|12|40.0|43.3|3|180|160|Kafes kurulumu yarim kalmis|Uygun
+
+(3 rows affected)
+Barinak|Bolum|Tur|Kafes|Kapasite|MevcutHayvan|DolulukYuzde|BarinakIcindekiPayYuzde
+-------|-----|---|-----|--------|------------|------------|-----------------------
+Ankara Merkez Barinagi|Kedi Evi A|Kedi|2|4|4|100.0|25.0
+Ankara Merkez Barinagi|Kopek Padogu A|Köpek|2|4|4|100.0|25.0
+Ankara Merkez Barinagi|Kus Kafesleri|Kuş|1|4|4|100.0|25.0
+Ankara Merkez Barinagi|Kopek Padogu B|Köpek|3|7|3|42.9|18.8
+Ankara Merkez Barinagi|Kedi Evi C|Kedi|3|8|1|12.5|6.3
+Bursa Bolge Barinagi|Kopek Padogu C|Köpek|2|5|3|60.0|37.5
+Bursa Bolge Barinagi|Kedi Evi D|Kedi|2|5|2|40.0|25.0
+Bursa Bolge Barinagi|Kus ve Kemirgen Odasi|Kuş|3|10|3|30.0|37.5
+Izmir Sube Barinagi|Kedi Evi B|Kedi|1|2|2|100.0|40.0
+Izmir Sube Barinagi|Kucuk Memeliler|Tavşan|1|3|3|100.0|60.0
+
+(10 rows affected)

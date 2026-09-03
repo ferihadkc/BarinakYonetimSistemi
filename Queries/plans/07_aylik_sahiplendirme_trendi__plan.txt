@@ -1,0 +1,161 @@
+﻿== 07_aylik_sahiplendirme_trendi.sql ==
+
+-- Operator agaci (SET SHOWPLAN_TEXT ON) --
+/* =====================================================================
+   SORGU 7 - Tarih parcasina gore gruplama + takvim CTE'si + LAG
+   ---------------------------------------------------------------------
+   Soru: Sahiplendirmeler aydan aya nasil seyrediyor? Hangi ay artis,
+         hangi ay dusus var ve kumulatif toplam nereye geldi?
+
+   Kullanilan teknikler:
+     - GROUP BY tarih parcasi: YEAR() / MONTH() yerine
+       DATEFROMPARTS(YEAR(...), MONTH(...), 1) ile ayin ILK GUNU uretiliyor.
+       Boylece hem gruplama hem siralama tek sutunla dogru yapiliyor
+       (metin olarak '2026-1' < '2026-10' hatasina dusulmuyor).
+     - OZYINELEMELI (recursive) CTE ile takvim uretimi: hic sahiplendirme
+       yapilmayan aylar da raporda 0 olarak gorunsun diye once tum aylar
+       uretilip veriye LEFT JOIN ediliyor. Sadece GROUP BY yapilsaydi bos
+       aylar satir olarak hic cikmaz, trend yaniltici gorunurdu.
+     - Pencere (window) fonksiyonlari:
+         LAG(...)          -> onceki ayin degeri (ay bazinda degisim)
+         SUM(...) OVER     -> kumulatif (running) toplam
+         AVG(...) OVER     -> 3 aylik hareketli ortalama (ROWS BETWEEN)
+     - dbo.fn_HayvanKalisGunu fonksiyonu: o ay sahiplendirilen hayvanlarin
+       barinakta ortalama kac gun kaldigi. Kalis suresi kurali tek yerde
+       tanimli oldugu icin burada tekrar yazilmiyor.
+     - NULLIF ile sifira bolme korumasi.
+
+   Not: OPTION (MAXRECURSION 0) takvim CTE'sinin varsayilan 100 adim
+   sinirina takilmamasi icin verildi.
+   ===================================================================== */
+
+WITH Sinirlar AS
+(
+    -- Raporun kapsayacagi ilk ve son ay
+    SELECT
+        DATEFROMPARTS(YEAR(MIN(a.SahiplendirilmeTarihi)), MONTH(MIN(a.SahiplendirilmeTarihi)), 1) AS IlkAy,
+        DATEFROMPARTS(YEAR(MAX(a.SahiplendirilmeTarihi)), MONTH(MAX(a.SahiplendirilmeTarihi)), 1) AS SonAy
+    FROM dbo.Animals AS a
+    WHERE a.SahiplendirilmeTarihi IS NOT NULL
+),
+Takvim AS
+(
+    -- Ozyinelemeli CTE: ilk aydan son aya kadar tum aylar
+    SELECT IlkAy AS Ay, SonAy FROM Sinirlar
+    UNION ALL
+    SELECT DATEADD(MONTH, 1, t.Ay), t.SonAy
+    FROM Takvim AS t
+    WHERE t.Ay < t.SonAy
+),
+AylikVeri AS
+(
+    -- Asil gruplama: sahiplendirilme tarihinin ay parcasina gore
+    SELECT
+        DATEFROMPARTS(YEAR(a.SahiplendirilmeTarihi), MONTH(a.SahiplendirilmeTarihi), 1) AS Ay,
+        COUNT(*)                                        AS Sahiplendirilen,
+        AVG(dbo.fn_HayvanKalisGunu(a.Id) * 1.0)         AS OrtKalisGunu,
+        SUM(CASE WHEN t.TurAdi = N'Kedi'  THEN 1 ELSE 0 END) AS Kedi,
+        SUM(CASE WHEN t.TurAdi = N'Köpek' THEN 1 ELSE 0 END) AS Kopek,
+        SUM(CASE WHEN t.TurAdi NOT IN (N'Kedi', N'Köpek') THEN 1 ELSE 0 END) AS Diger
+    FROM dbo.Animals AS a
+        INNER JOIN dbo.Irklar AS i ON i.IrkId = a.IrkId
+        INNER JOIN dbo.Turler AS t ON t.TurId = i.TurId
+    WHERE a.SahiplendirilmeTarihi IS NOT NULL
+    GROUP BY DATEFROMPARTS(YEAR(a.SahiplendirilmeTarihi), MONTH(a.SahiplendirilmeTarihi), 1)
+),
+Birlestirilmis AS
+(
+    -- Bos aylar da 0 ile temsil edilsin diye takvime LEFT JOIN
+    SELECT
+        tk.Ay                              AS Ay,
+        ISNULL(av.Sahiplendirilen, 0)      AS Sahiplendirilen,
+        av.OrtKalisGunu                    AS OrtKalisGunu,
+        ISNULL(av.Kedi,  0)                AS Kedi,
+        ISNULL(av.Kopek, 0)                AS Kopek,
+        ISNULL(av.Diger, 0)                AS Diger
+    FROM Takvim AS tk
+        LEFT JOIN AylikVeri AS av ON av.Ay = tk.Ay
+)
+SELECT
+    FORMAT(b.Ay, 'yyyy-MM')                             AS [Ay],
+    DATENAME(MONTH, b.Ay) + N' ' + CAST(YEAR(b.Ay) AS nvarchar(4))
+                                                        AS [AyAdi],
+    b.Sahiplendirilen                                   AS [Sahiplendirilen],
+    b.Kedi                                              AS [Kedi],
+    b.Kopek
+
+(1 rows affected)
+  |--Compute Scalar(DEFINE:([Expr1041]=format(CONVERT_IMPLICIT(datetime2(7),[Recr1008],0),N'yyyy-MM'), [Expr1042]=datename(month,[Recr1008])+N' '+CONVERT(nvarchar(4),datepart(year,[Recr1008]),0), [Expr1043]=CONVERT(decimal(7,1),[Expr1021],0), [Expr1044]=[Expr1025]-[Expr1032], [Expr1045]=CASE WHEN [Expr1033] IS NULL THEN NULL ELSE CONVERT(decimal(7,1),(100.0)*CONVERT_IMPLICIT(numeric(10,0),[Expr1025]-[Expr1034],0)/CONVERT_IMPLICIT(numeric(10,0),CASE WHEN [Expr1035]=(0) THEN NULL ELSE [Expr1036] END,0),0) END, [Expr1046]=CONVERT(decimal(7,2),[Expr1037],0), [Expr1047]=CASE WHEN [Expr1038] IS NULL THEN N'ilk ay' ELSE CASE WHEN [Expr1025]=(0) THEN N'Hic sahiplendirme yok' ELSE CASE WHEN [Expr1025]>[Expr1039] THEN N'Artis' ELSE CASE WHEN [Expr1025]<[Expr1040] THEN N'Dusus' ELSE N'Sabit' END END END END))
+       |--Compute Scalar(DEFINE:([Expr1030]=CASE WHEN [Expr1053]=(0) THEN NULL ELSE [Expr1054] END, [Expr1037]=CASE WHEN [Expr1055]=(0) THEN NULL ELSE [Expr1056]/CONVERT_IMPLICIT(numeric(19,0),[Expr1055],0) END))
+            |--Compute Scalar(DEFINE:([Expr1032]=[Expr1031], [Expr1033]=[Expr1031], [Expr1034]=[Expr1031], [Expr1035]=[Expr1031], [Expr1036]=[Expr1031], [Expr1038]=[Expr1031], [Expr1039]=[Expr1031], [Expr1040]=[Expr1031]))
+                 |--Stream Aggregate(GROUP BY:([WindowCount1084]) DEFINE:([Expr1031]=LAST_VALUE(isnull([Expr1020],(0))), [Recr1008]=ANY([Recr1008]), [Expr1021]=ANY([Expr1021]), [Expr1025]=ANY([Expr1025]), [Expr1026]=ANY([Expr1026]), [Expr1027]=ANY([Expr1027]), [Expr1028]=ANY([Expr1028]), [Expr1053]=ANY([Expr1053]), [Expr1054]=ANY([Expr1054]), [Expr1055]=ANY([Expr1055]), [Expr1056]=ANY([Expr1056])))
+                      |--Window Spool(ROWS BETWEEN:([TopRowNumber1058], [BottomRowNumber1059]))
+                           |--Segment
+                                |--Compute Scalar(DEFINE:([TopRowNumber1058]=[RowNumber1057]-(1), [BottomRowNumber1059]=[RowNumber1057]-(1)))
+                                     |--Sequence Project(DEFINE:([RowNumber1057]=row_number))
+                                          |--Segment
+                                               |--Stream Aggregate(GROUP BY:([WindowCount1081]) DEFINE:([Expr1055]=Count(*), [Expr1056]=SUM(CONVERT_IMPLICIT(numeric(10,0),isnull([Expr1020],(0)),0)*(1.0)), [Recr1008]=ANY([Recr1008]), [Expr1020]=ANY([Expr1020]), [Expr1021]=ANY([Expr1021]), [Expr1025]=ANY([Expr1025]), [Expr1026]=ANY([Expr1026]), [Expr1027]=ANY([Expr1027]), [Expr1028]=ANY([Expr1028]), [Expr1053]=ANY([Expr1053]), [Expr1054]=ANY([Expr1054])))
+                                                    |--Window Spool(ROWS BETWEEN:([TopRowNumber1061], [RowNumber1060]))
+                                                         |--Segment
+                                                              |--Compute Scalar(DEFINE:([TopRowNumber1061]=[RowNumber1060]-(2)))
+                                                                   |--Sequence Project(DEFINE:([RowNumber1060]=row_number))
+                                                                        |--Segment
+                                                                             |--Stream Aggregate(GROUP BY:([WindowCount1078]) DEFINE:([Expr1053]=Count(*), [Expr1054]=SUM(isnull([Expr1020],(0))), [Recr1008]=ANY([Recr1008]), [Expr1020]=ANY([Expr1020]), [Expr1021]=ANY([Expr1021]), [Expr1025]=ANY([Expr1025]), [Expr1026]=ANY([Expr1026]), [Expr1027]=ANY([Expr1027]), [Expr1028]=ANY([Expr1028])))
+                                                                                  |--Window Spool(ROWS BETWEEN:(UNBOUNDED, [RowNumber1062]))
+                                                                                       |--Segment
+                                                                                            |--Sequence Project(DEFINE:([RowNumber1062]=row_number))
+                                                                                                 |--Segment
+                                                                                                      |--Compute Scalar(DEFINE:([Expr1025]=isnull([Expr1020],(0)), [Expr1026]=isnull([Expr1022],(0)), [Expr1027]=isnull([Expr1023],(0)), [Expr1028]=isnull([Expr1024],(0))))
+                                                                                                           |--Sort(ORDER BY:([Recr1008] ASC))
+                                                                                                                |--Nested Loops(Left Outer Join, OUTER REFERENCES:([Recr1008]))
+                                                                                                                     |--Index Spool(WITH STACK)
+                                                                                                                     |    |--Concatenation
+                                                                                                                     |         |--Compute Scalar(DEFINE:([Expr1069]=(0)))
+                                                                                                                     |         |    |--Compute Scalar(DEFINE:([Expr1003]=datefromparts(datepart(year,[Expr1001]),datepart(month,[Expr1001]),(1)), [Expr1004]=datefromparts(datepart(year,[Expr1002]),datepart(month,[Expr1002]),(1))))
+                                                                                                                     |         |         |--Stream Aggregate(DEFINE:([Expr1001]=MIN([BarinakYonetimDb].[dbo].[Animals].[SahiplendirilmeTarihi] as [a].[SahiplendirilmeTarihi]), [Expr1002]=MAX([BarinakYonetimDb].[dbo].[Animals].[SahiplendirilmeTarihi] as [a].[SahiplendirilmeTarihi])))
+                                                                                                                     |         |              |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[PK_Animals] AS [a]), WHERE:([BarinakYonetimDb].[dbo].[Animals].[SahiplendirilmeTarihi] as [a].[SahiplendirilmeTarihi] IS NOT NULL))
+                                                                                                                     |         |--Nested Loops(Inner Join, OUTER REFERENCES:([Expr1071], [Recr1005], [Recr1006]))
+                                                                                                                     |              |--Compute Scalar(DEFINE:([Expr1071]=[Expr1070]+(1)))
+                                                                                                                     |              |    |--Table Spool(WITH STACK)
+                                                                                                                     |              |--Compute Scalar(DEFINE:([Expr1007]=dateadd(month,(1),[Recr1005])))
+                                                                                                                     |                   |--Filter(WHERE:(STARTUP EXPR([Recr1005]<[Recr1006])))
+                                                                                                                     |                        |--Constant Scan
+                                                                                                                     |--Compute Scalar(DEFINE:([Expr1020]=[Expr1014], [Expr1021]=[Expr1015], [Expr1022]=[Expr1016], [Expr1023]=[Expr1017], [Expr1024]=[Expr1018]))
+                                                                                                                          |--Compute Scalar(DEFINE:([Expr1014]=CONVERT_IMPLICIT(int,[Expr1073],0), [Expr1015]=CASE WHEN [Expr1074]=(0) THEN NULL ELSE [Expr1075]/CONVERT_IMPLICIT(numeric(19,0),[Expr1074],0) END))
+                                                                                                                               |--Stream Aggregate(DEFINE:([Expr1073]=Count(*), [Expr1074]=COUNT_BIG(CONVERT_IMPLICIT(numeric(10,0),[BarinakYonetimDb].[dbo].[fn_HayvanKalisGunu]([BarinakYonetimDb].[dbo].[Animals].[Id] as [a].[Id]),0)*(1.0)), [Expr1075]=SUM(CONVERT_IMPLICIT(numeric(10,0),[BarinakYonetimDb].[dbo].[fn_HayvanKalisGunu]([BarinakYonetimDb].[dbo].[Animals].[Id] as [a].[Id]),0)*(1.0)), [Expr1016]=SUM([Expr1048]), [Expr1017]=SUM([Expr1049]), [Expr1018]=SUM([Expr1050])))
+                                                                                                                                    |--Compute Scalar(DEFINE:([Expr1048]=CASE WHEN [BarinakYonetimDb].[dbo].[Turler].[TurAdi] as [t].[TurAdi]=N'Kedi' THEN (1) ELSE (0) END, [Expr1049]=CASE WHEN [BarinakYonetimDb].[dbo].[Turler].[TurAdi] as [t].[TurAdi]=N'Köpek' THEN (1) ELSE (0) END, [Expr1050]=CASE WHEN [BarinakYonetimDb].[dbo].[Turler].[TurAdi] as [t].[TurAdi]<>N'Köpek' AND [BarinakYonetimDb].[dbo].[Turler].[TurAdi] as [t].[TurAdi]<>N'Kedi' THEN (1) ELSE (0) END))
+                                                                                                                                         |--Nested Loops(Inner Join, OUTER REFERENCES:([i].[TurId]))
+                                                                                                                                              |--Nested Loops(Inner Join, OUTER REFERENCES:([a].[IrkId]))
+                                                                                                                                              |    |--Filter(WHERE:([Expr1013]=[Recr1008]))
+                                                                                                                                              |    |    |--Compute Scalar(DEFINE:([Expr1013]=datefromparts(datepart(year,[BarinakYonetimDb].[dbo].[Animals].[SahiplendirilmeTarihi] as [a].[SahiplendirilmeTarihi]),datepart(month,[BarinakYonetimDb].[dbo].[Animals].[SahiplendirilmeTarihi] as [a].[SahiplendirilmeTarihi]),(1))))
+                                                                                                                                              |    |         |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[PK_Animals] AS [a]), WHERE:([BarinakYonetimDb].[dbo].[Animals].[SahiplendirilmeTarihi] as [a].[SahiplendirilmeTarihi] IS NOT NULL))
+                                                                                                                                              |    |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Irklar].[PK_Irklar] AS [i]), SEEK:([i].[IrkId]=[BarinakYonetimDb].[dbo].[Animals].[IrkId] as [a].[IrkId]) ORDERED FORWARD)
+                                                                                                                                              |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Turler].[PK_Turler] AS [t]), SEEK:([t].[TurId]=[BarinakYonetimDb].[dbo].[Irklar].[TurId] as [i].[TurId]) ORDERED FORWARD)
+
+(46 rows affected)
+  UDF: [BarinakYonetimDb].[dbo].[fn_HayvanKalisGunu]
+    
+                CREATE FUNCTION [dbo].[fn_HayvanKalisGunu] (@HayvanId int)
+                RETURNS int
+                AS
+                BEGIN
+                    DECLARE @Giris date, @Cikis date, @Gun int;
+                    SELECT @Giris = CAST(a.[BarinagaGirisTarihi]   AS date),
+                           @Cikis = CAST(a.[SahiplendirilmeTarihi] AS date)
+                    FROM [dbo].[Animals] AS a
+                    WHERE a.[Id] = @HayvanId;
+                    -- Hayvan yoksa NULL dön (0 ile karışmasın)
+
+(2 rows affected)
+            |--Compute Scalar(DEFINE:([Expr1001]=CONVERT(date,[BarinakYonetimDb].[dbo].[Animals].[BarinagaGirisTarihi] as [a].[BarinagaGirisTarihi],0), [Expr1002]=CONVERT(date,[BarinakYonetimDb].[dbo].[Animals].[SahiplendirilmeTarihi] as [a].[SahiplendirilmeTarihi],0)))
+                 |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Animals].[PK_Animals] AS [a]), SEEK:([a].[Id]=[@HayvanId]) ORDERED FORWARD)
+
+(2 rows affected)
+    IF @Giris IS NULL
+      RETURN NULL;
+                    -- Sahiplendirildiyse kalış orada biter, değilse bugüne kadar sürer
+    SET @Gun = DATEDIFF(DAY, @Giris, ISNULL(@Cikis, CAST(SYSDATETIME() AS date)));
+    RETURN CASE WHEN @Gun < 0 THEN 0 ELSE @Gun END;
+                END
+
+(4 rows affected)

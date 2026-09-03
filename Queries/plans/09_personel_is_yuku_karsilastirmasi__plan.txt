@@ -1,0 +1,168 @@
+﻿== 09_personel_is_yuku_karsilastirmasi.sql ==
+
+-- Operator agaci (SET SHOWPLAN_TEXT ON) --
+/* =====================================================================
+   SORGU 9 - Coklu JOIN + fan-out'tan kacinma + pencere fonksiyonlari
+   ---------------------------------------------------------------------
+   Soru: Barinaktaki her personelin is yuku nedir? Kim kac asi, kac tedavi
+         yapmis; toplam is yukunun yuzde kaci kime dusuyor?
+
+   06 numarali sorgudan farki:
+     06 -> yalnizca veterinerleri, SELECT icindeki skaler alt sorgularla
+           inceliyordu.
+     09 -> TUM personeli (veteriner olmayanlar dahil) kapsiyor ve sayimlari
+           alt sorguyla degil JOIN ile yapiyor. Bu, "coklu JOIN" senaryosunun
+           en klasik tuzagini gorunur kiliyor:
+
+   FAN-OUT (kartezyen cogalma) TUZAGI:
+     Personeller ile AsiKayitlari ve Tedaviler DOGRUDAN join edilseydi
+     her asi satiri her tedavi satiriyla eslesir, sonuc satir sayisi
+     (asi x tedavi) kadar cogalirdi. Ornegin 35 asi ve 6 tedavisi olan bir
+     veteriner icin COUNT(asi) = 210 cikardi. Bu yuzden her 1:N tablo ONCE
+     kendi icinde CTE'de ozetlenip (bir satira indirgenip) sonra LEFT JOIN
+     ediliyor. Dogrulama icin sorgunun sonunda hatali (naif) surumun
+     urettigi sisirilmis sayilar da gosteriliyor.
+
+   Kullanilan teknikler:
+     - Uc seviyeli TPT kalitimi uzerinde JOIN:
+       Kisiler -> Personeller -> Veterinerler (LEFT JOIN: veteriner olmayan
+       personel de listede kalsin)
+     - On-agregasyon CTE'leri (AsiOzet, TedaviOzet) ile fan-out engelleme
+     - LEFT JOIN + ISNULL: hic islem yapmamis personel 0 ile gorunur
+     - RANK() OVER (ORDER BY ...) ile is yuku siralamasi
+     - SUM(...) OVER () ile toplam is yukune gore yuzde pay
+     - NTILE / CASE yerine acik esiklerle is yuku kategorisi
+   ===================================================================== */
+
+WITH AsiOzet AS
+(
+    -- Her veteriner icin TEK satir: asi sayaclari
+    SELECT
+        k.VeterinerId                                   AS PersonelId,
+        COUNT(*)                                        AS AsiSayisi,
+        COUNT(DISTINCT k.HayvanId)                      AS AsiYapilanHayvan,
+        MIN(k.Tarih)                                    AS IlkAsi,
+        MAX(k.Tarih)                                    AS SonAsi
+    FROM dbo.AsiKayitlari AS k
+    GROUP BY k.VeterinerId
+),
+TedaviOzet AS
+(
+    -- Her veteriner icin TEK satir: tedavi sayaclari
+    SELECT
+        t.VeterinerId                                   AS PersonelId,
+        COUNT(*)                                        AS TedaviSayisi,
+        COUNT(DISTINCT t.HayvanId)                      AS TedaviEdilenHayvan,
+        SUM(CASE WHEN t.BitisTarihi IS NULL THEN 1 ELSE 0 END) AS DevamEdenTedavi,
+        SUM(t.Maliyet)                                  AS ToplamMaliyet,
+        AVG(t.Maliyet)                                  AS OrtMaliyet
+    FROM dbo.Tedaviler AS t
+    GROUP BY t.VeterinerId
+),
+IsYuku AS
+(
+    SELECT
+        ki.KisiId                                       AS PersonelId,
+        ki.AdSoyad                                      AS AdSoyad,
+        p.Pozisyon                                      AS Pozisyon,
+        CASE WHEN v.KisiId IS NULL THEN N'Personel' ELSE N'Veteriner' END AS PersonelTipi,
+        ISNULL(v.Uzmanlik, N'-')                        AS Uzmanlik,
+        ISNULL(ao.AsiSayisi, 0)                         AS AsiSayisi,
+        ISNULL(ao.AsiYapilanHayvan, 0)                  AS AsiYapilanHayvan,
+        ISNULL(tzo.TedaviSayisi, 0)                     AS TedaviSayisi,
+        ISNULL(tzo.TedaviEdilenHayvan, 0)               AS TedaviEdilenHayvan,
+        ISNULL(tzo.DevamEdenTedavi, 0)                  AS DevamEdenTedavi,
+        ISNULL(tzo.ToplamMaliyet, 0)                    AS ToplamMaliyet,
+        ISNULL(ao.AsiSayisi, 0) + ISNULL(tzo.TedaviSayisi, 0) AS ToplamIslem,
+        ao.SonAsi                                       AS SonAsi
+    FROM dbo.Kisiler AS ki
+        INNER JOIN dbo.Personeller  AS p   ON
+
+(1 rows affected)
+  |--Compute Scalar(DEFINE:([Expr1036]=CONVERT(decimal(12,2),[Expr1030],0), [Expr1037]=CONVERT(decimal(5,1),(100.0)*CONVERT_IMPLICIT(numeric(10,0),[Expr1031],0)/CONVERT_IMPLICIT(numeric(10,0),CASE WHEN [Expr1032]=(0) THEN NULL ELSE [Expr1032] END,0),0), [Expr1038]=CASE WHEN [Expr1023]=N'Veteriner' THEN [Expr1035] ELSE NULL END, [Expr1039]=CASE WHEN [Expr1031]=(0) THEN N'Klinik islem yapmiyor' ELSE CASE WHEN [Expr1031]>=(40) THEN N'Yuksek is yuku' ELSE CASE WHEN [Expr1031]>=(30) THEN N'Orta is yuku' ELSE N'Dusuk is yuku' END END END, [Expr1040]=CONVERT(date,[Expr1011],0)))
+       |--Sort(ORDER BY:([Expr1031] DESC, [ki].[AdSoyad] ASC))
+            |--Sequence Project(DEFINE:([Expr1035]=rank))
+                 |--Segment
+                      |--Segment
+                           |--Sort(ORDER BY:([Expr1023] ASC, [Expr1031] DESC))
+                                |--Sequence Project(DEFINE:([Expr1034]=rank))
+                                     |--Segment
+                                          |--Segment
+                                               |--Sort(ORDER BY:([Expr1031] DESC))
+                                                    |--Nested Loops(Inner Join)
+                                                         |--Table Spool
+                                                         |    |--Segment
+                                                         |         |--Compute Scalar(DEFINE:([Expr1025]=isnull([Expr1009],(0)), [Expr1026]=isnull([Expr1010],(0)), [Expr1027]=isnull([Expr1019],(0)), [Expr1028]=isnull([Expr1020],(0)), [Expr1029]=isnull([Expr1021],(0)), [Expr1030]=isnull([Expr1022],(0.00)), [Expr1031]=isnull([Expr1009],(0))+isnull([Expr1019],(0))))
+                                                         |              |--Nested Loops(Left Outer Join, OUTER REFERENCES:([p].[KisiId]))
+                                                         |                   |--Nested Loops(Left Outer Join, OUTER REFERENCES:([p].[KisiId]))
+                                                         |                   |    |--Compute Scalar(DEFINE:([Expr1023]=CASE WHEN [BarinakYonetimDb].[dbo].[Veterinerler].[KisiId] as [v].[KisiId] IS NULL THEN N'Personel' ELSE N'Veteriner' END, [Expr1024]=isnull([BarinakYonetimDb].[dbo].[Veterinerler].[Uzmanlik] as [v].[Uzmanlik],N'-')))
+                                                         |                   |    |    |--Nested Loops(Left Outer Join, WHERE:([BarinakYonetimDb].[dbo].[Veterinerler].[KisiId] as [v].[KisiId]=[BarinakYonetimDb].[dbo].[Personeller].[KisiId] as [p].[KisiId]))
+                                                         |                   |    |         |--Nested Loops(Inner Join, OUTER REFERENCES:([p].[KisiId]))
+                                                         |                   |    |         |    |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Personeller].[PK_Personeller] AS [p]))
+                                                         |                   |    |         |    |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Kisiler].[PK_Kisiler] AS [ki]), SEEK:([ki].[KisiId]=[BarinakYonetimDb].[dbo].[Personeller].[KisiId] as [p].[KisiId]) ORDERED FORWARD)
+                                                         |                   |    |         |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Veterinerler].[PK_Veterinerler] AS [v]))
+                                                         |                   |    |--Compute Scalar(DEFINE:([Expr1009]=[Expr1004], [Expr1010]=[Expr1005], [Expr1011]=[Expr1007]))
+                                                         |                   |         |--Compute Scalar(DEFINE:([Expr1004]=CONVERT_IMPLICIT(int,[globalagg1043],0)))
+                                                         |                   |              |--Compute Scalar(DEFINE:([Expr1005]=CONVERT_IMPLICIT(int,[Expr1057],0)))
+                                                         |                   |                   |--Stream Aggregate(DEFINE:([Expr1057]=Count(*), [globalagg1043]=SUM([partialagg1042]), [Expr1007]=MAX([partialagg1044])))
+                                                         |                   |                        |--Stream Aggregate(GROUP BY:([k].[HayvanId]) DEFINE:([partialagg1042]=Count(*), [partialagg1044]=MAX([BarinakYonetimDb].[dbo].[AsiKayitlari].[Tarih] as [k].[Tarih])))
+                                                         |                   |                             |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[AsiKayitlari].[PK_AsiKayitlari] AS [k]),  WHERE:([BarinakYonetimDb].[dbo].[AsiKayitlari].[VeterinerId] as [k].[VeterinerId]=[BarinakYonetimDb].[dbo].[Personeller].[KisiId] as [p].[KisiId]) ORDERED FORWARD)
+                                                         |                   |--Compute Scalar(DEFINE:([Expr1019]=[Expr1013], [Expr1020]=[Expr1014], [Expr1021]=[Expr1015], [Expr1022]=[Expr1016]))
+                                                         |                        |--Compute Scalar(DEFINE:([Expr1013]=CONVERT_IMPLICIT(int,[globalagg1050],0)))
+                                                         |                             |--Compute Scalar(DEFINE:([Expr1014]=CONVERT_IMPLICIT(int,[Expr1058],0)))
+                                                         |                                  |--Stream Aggregate(DEFINE:([Expr1058]=Count(*), [globalagg1050]=SUM([partialagg1049]), [Expr1015]=SUM([partialagg1051]), [Expr1016]=SUM([partialagg1052])))
+                                                         |                                       |--Stream Aggregate(GROUP BY:([t].[HayvanId]) DEFINE:([partialagg1049]=Count(*), [partialagg1051]=SUM([Expr1041]), [partialagg1052]=SUM([BarinakYonetimDb].[dbo].[Tedaviler].[Maliyet] as [t].[Maliyet])))
+                                                         |                                            |--Compute Scalar(DEFINE:([Expr1041]=CASE WHEN [BarinakYonetimDb].[dbo].[Tedaviler].[BitisTarihi] as [t].[BitisTarihi] IS NULL THEN (1) ELSE (0) END))
+                                                         |                                                 |--Nested Loops(Inner Join, OUTER REFERENCES:([t].[TedaviId]))
+                                                         |                                                      |--Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Tedaviler].[IX_Tedaviler_HayvanId] AS [t]), ORDERED FORWARD)
+                                                         |                                                      |--Clustered Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Tedaviler].[PK_Tedaviler] AS [t]), SEEK:([t].[TedaviId]=[BarinakYonetimDb].[dbo].[Tedaviler].[TedaviId] as [t].[TedaviId]),  WHERE:([BarinakYonetimDb].[dbo].[Tedaviler].[VeterinerId] as [t].[VeterinerId]=[BarinakYonetimDb].[dbo].[Personeller].[KisiId] as [p].[KisiId]) LOOKUP ORDERED FORWARD)
+                                                         |--Nested Loops(Inner Join, WHERE:((1)))
+                                                              |--Compute Scalar(DEFINE:([Expr1032]=CASE WHEN [Expr1060]=(0) THEN NULL ELSE [Expr1061] END, [Expr1033]=CASE WHEN [Expr1060]=(0) THEN NULL ELSE [Expr1061] END))
+                                                              |    |--Stream Aggregate(DEFINE:([Expr1060]=Count(*), [Expr1061]=SUM(isnull([Expr1009],(0))+isnull([Expr1019],(0)))))
+                                                              |         |--Table Spool
+                                                              |--Table Spool
+
+(42 rows affected)
+SELECT
+    ki.AdSoyad                          AS [Personel],
+    COUNT(*)                            AS [SisirilmisSatirSayisi],
+    -- Dogru sayilar ancak DISTINCT ile geri kazanilabilir. AsiKayitlari'nin
+    -- birincil anahtari bilesik oldugu icin (HayvanId, DozNo) tek metne
+    -- birlestiriliyor; TedaviId ise tek sutunlu oldugu icin dogrudan sayiliyor.
+    COUNT(DISTINCT CONCAT(k.HayvanId, N'-', k.DozNo)) AS [GercekAsiSayisi_DISTINCT_ile],
+    COUNT(DISTINCT t.TedaviId)                        AS [GercekTedaviSayisi_DISTINCT_ile]
+FROM dbo.Kisiler AS ki
+    INNER JOIN dbo.Veterinerler  AS v ON v.KisiId      = ki.KisiId
+    INNER JOIN dbo.AsiKayitlari  AS k ON k.VeterinerId = v.KisiId
+    INNER JOIN dbo.Tedaviler     AS t ON t.VeterinerId = v.KisiId   -- <-- fan-out burada
+GROUP BY ki.KisiId, ki.AdSoyad
+ORDER BY [SisirilmisSatirSayisi] DESC;
+
+(1 rows affected)
+  |--Nested Loops(Inner Join, WHERE:([Expr1009] = [Expr1010]))
+       |--Nested Loops(Inner Join, WHERE:([Expr1008] = [Expr1009]))
+       |    |--Sort(ORDER BY:([Expr1004] DESC))
+       |    |    |--Compute Scalar(DEFINE:([Expr1008]=[BarinakYonetimDb].[dbo].[Kisiler].[KisiId] as [ki].[KisiId]))
+       |    |         |--Compute Scalar(DEFINE:([Expr1004]=CONVERT_IMPLICIT(int,[Expr1011],0)))
+       |    |              |--Hash Match(Aggregate, HASH:([ki].[KisiId]) DEFINE:([Expr1011]=COUNT(*), [ki].[AdSoyad]=ANY([BarinakYonetimDb].[dbo].[Kisiler].[AdSoyad] as [ki].[AdSoyad])))
+       |    |                   |--Table Spool
+       |    |                        |--Compute Scalar(DEFINE:([Expr1007]=concat(CONVERT_IMPLICIT(nvarchar(12),[BarinakYonetimDb].[dbo].[AsiKayitlari].[HayvanId] as [k].[HayvanId],0),N'-',CONVERT_IMPLICIT(nvarchar(12),[BarinakYonetimDb].[dbo].[AsiKayitlari].[DozNo] as [k].[DozNo],0))))
+       |    |                             |--Nested Loops(Inner Join, OUTER REFERENCES:([t].[VeterinerId]))
+       |    |                                  |--Nested Loops(Inner Join, OUTER REFERENCES:([ki].[KisiId]))
+       |    |                                  |    |--Clustered Index Scan(OBJECT:([BarinakYonetimDb].[dbo].[Kisiler].[PK_Kisiler] AS [ki]))
+       |    |                                  |    |--Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[Tedaviler].[IX_Tedaviler_VeterinerId] AS [t]), SEEK:([t].[VeterinerId]=[BarinakYonetimDb].[dbo].[Kisiler].[KisiId] as [ki].[KisiId]) ORDERED FORWARD)
+       |    |                                  |--Index Seek(OBJECT:([BarinakYonetimDb].[dbo].[AsiKayitlari].[IX_AsiKayitlari_VeterinerId] AS [k]), SEEK:([k].[VeterinerId]=[BarinakYonetimDb].[dbo].[Tedaviler].[VeterinerId] as [t].[VeterinerId]) ORDERED FORWARD)
+       |    |--Table Spool
+       |         |--Compute Scalar(DEFINE:([Expr1009]=[BarinakYonetimDb].[dbo].[Kisiler].[KisiId] as [ki].[KisiId]))
+       |              |--Compute Scalar(DEFINE:([Expr1005]=CONVERT_IMPLICIT(int,[Expr1012],0)))
+       |                   |--Stream Aggregate(GROUP BY:([ki].[KisiId]) DEFINE:([Expr1012]=Count(*)))
+       |                        |--Sort(DISTINCT ORDER BY:([ki].[KisiId] ASC, [Expr1007] ASC))
+       |                             |--Table Spool
+       |--Table Spool
+            |--Compute Scalar(DEFINE:([Expr1010]=[BarinakYonetimDb].[dbo].[Kisiler].[KisiId] as [ki].[KisiId]))
+                 |--Compute Scalar(DEFINE:([Expr1006]=CONVERT_IMPLICIT(int,[Expr1013],0)))
+                      |--Stream Aggregate(GROUP BY:([ki].[KisiId]) DEFINE:([Expr1013]=Count(*)))
+                           |--Sort(DISTINCT ORDER BY:([ki].[KisiId] ASC, [t].[TedaviId] ASC))
+                                |--Table Spool
+
+(25 rows affected)

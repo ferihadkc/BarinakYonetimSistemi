@@ -1,0 +1,114 @@
+﻿== 90_view_sakli_yordam_fonksiyon_demo.sql ==
+
+== BOLUM 1: vw_SahiplenenBilgileri ==
+Nesne|SutunSayisi|TCKimlikSutunu
+-----|-----------|--------------
+Kisiler (tablo)|6|VAR
+vw_SahiplenenBilgileri (view)|13|YOK
+SahiplenenId|AdSoyad|Telefon|TCKimlikMaskeli|EvTipi|BahceVarMi|ToplamTalep|OnaylananTalep|BekleyenTalep|SonTalep
+------------|-------|-------|---------------|------|----------|-----------|--------------|-------------|--------
+9|Ceren Aslan|0543 229 55 32|*********09|Mustakil Ev|1|10|2|2|2026-07-22
+2|Mert Aydin|0533 444 55 66|*********02|Mustakil Ev|1|6|3|0|2026-04-14
+8|Burak Yildirim|0532 118 44 21|*********08|Apartman Dairesi|0|6|1|2|2026-04-11
+10|Deniz Koc|0555 330 66 43|*********10|Apartman Dairesi|0|6|0|3|2026-08-27
+11|Ebru Sen|0536 441 77 54|*********11|Villa|1|6|2|1|2026-08-10
+ 
+== BOLUM 2: vw_PersonelBilgileri ==
+Nesne|SutunSayisi|MaasSutunu
+-----|-----------|----------
+Personeller (tablo)|4|VAR
+vw_PersonelBilgileri (view)|13|YOK
+PersonelId|AdSoyad|Pozisyon|PersonelTipi|KidemYili|Uzmanlik|YaptigiAsi|YaptigiTedavi
+----------|-------|--------|------------|---------|--------|----------|-------------
+4|Hakan Demir|Barinak Sorumlusu|Personel|3|-|0|0
+5|Selin Ozturk|Bakim Personeli|Personel|2|-|0|0
+14|Halil Cetin|Bakim Personeli|Personel|1|-|0|0
+6|Dr. Ayse Korkmaz|Bas Veteriner Hekim|Veteriner|4|Kucuk Hayvan Cerrahisi|35|6
+7|Dr. Emre Sahin|Veteriner Hekim|Veteriner|1|Ic Hastaliklari|30|5
+15|Dr. Irem Yalcin|Veteriner Hekim|Veteriner|1|Kus ve Egzotik Hayvanlar|26|4
+ 
+== BOLUM 3: Yetki testi (rapor_kullanici) ==
+AktifKullanici
+--------------
+rapor_kullanici
+Nesne|AdSoyad|TCKimlikMaskeli
+-----|-------|---------------
+vw_SahiplenenBilgileri|Elif Yilmaz|*********01
+vw_SahiplenenBilgileri|Mert Aydin|*********02
+Nesne|AdSoyad|Pozisyon
+-----|-------|--------
+vw_PersonelBilgileri|Hakan Demir|Barinak Sorumlusu
+vw_PersonelBilgileri|Selin Ozturk|Bakim Personeli
+Denenen|HataNo|HataMesaji
+-------|------|----------
+dbo.Kisiler.TCKimlik|229|The SELECT permission was denied on the object 'Kisiler', database 'BarinakYonetimDb', schema 'dbo'.
+Denenen|HataNo|HataMesaji
+-------|------|----------
+dbo.Personeller.Maas|229|The SELECT permission was denied on the object 'Personeller', database 'BarinakYonetimDb', schema 'dbo'.
+KimligeGeriDonuldu
+------------------
+dbo
+ 
+== BOLUM 4: fn_HayvanKalisGunu ==
+HayvanId|Ad|Durum|Giris|Cikis|KalisGunu|Yorum
+--------|--|-----|-----|-----|---------|-----
+40|Yildiz|Beklemede|2025-09-07|NULL|361|bugune kadar isliyor
+5|Fıstık|Sahiplendirildi|2025-06-11|2025-09-30|111|sahiplendirilmede durdu
+13|Mirmir|Sahiplendirildi|2025-12-06|2026-02-25|81|sahiplendirilmede durdu
+20|Pasa|Sahiplendirildi|2025-12-29|2026-05-03|125|sahiplendirilmede durdu
+30|Toprak|Sahiplendirildi|2025-01-24|2025-12-30|340|sahiplendirilmede durdu
+1|Pamuk|Sahiplendirilebilir|2025-03-14|NULL|538|bugune kadar isliyor
+9|Kivi|Sahiplendirilebilir|2026-03-30|NULL|157|bugune kadar isliyor
+22|Yumak|Sahiplendirilebilir|2025-01-11|NULL|600|bugune kadar isliyor
+34|Ruzgar|Sahiplendirilebilir|2024-11-05|NULL|667|bugune kadar isliyor
+36|Cikolata|Sahiplendirilebilir|2025-02-02|NULL|578|bugune kadar isliyor
+ToplamHayvan|FonksiyonlaEslesen|NullDonen
+------------|------------------|---------
+40|40|0
+OlmayanHayvan_NullOlmali|NullParametre_NullOlmali
+------------------------|------------------------
+NULL|NULL
+Hayvan|Tur|BarinaktakiGun
+------|---|--------------
+Karabaş|Köpek|670
+Ruzgar|Kuş|667
+Yumak|Köpek|600
+Cikolata|Tavşan|578
+Pamuk|Kedi|538
+ 
+== BOLUM 5: sp_SahiplenmeTalebiOnayla - basarili senaryo ==
+Asama|TalepId|TalepDurumu|HayvanId|Hayvan|HayvanDurumu|SahiplendirilmeTarihi|AcikKafesYerlesimi
+-----|-------|-----------|--------|------|------------|---------------------|------------------
+ONCE|25|Beklemede|7|Minnos|Beklemede|NULL|1
+ONCE|36|Beklemede|7|Minnos|Beklemede|NULL|1
+TalepId|HayvanId|Hayvan|YeniTalepDurumu|YeniHayvanDurumu|SahiplendirilmeTarihi|KapatilanKafesYerlesimi|AyniHayvandakiReddedilenTalep
+-------|--------|------|---------------|----------------|---------------------|-----------------------|-----------------------------
+25|7|Minnos|Onaylandı|Sahiplendirildi|2026-09-03|1|1
+Asama|TalepId|TalepDurumu|HayvanId|Hayvan|HayvanDurumu|SahiplendirilmeTarihi|AcikKafesYerlesimi
+-----|-------|-----------|--------|------|------------|---------------------|------------------
+SONRA|25|Onaylandı|7|Minnos|Sahiplendirildi|2026-09-03|0
+SONRA|36|Reddedildi|7|Minnos|Sahiplendirildi|2026-09-03|0
+Asama|TalepId|TalepDurumu|HayvanDurumu|AcikKafesYerlesimi
+-----|-------|-----------|------------|------------------
+ROLLBACK SONRASI|25|Beklemede|Beklemede|1
+ROLLBACK SONRASI|36|Beklemede|Beklemede|1
+ 
+== BOLUM 6: sp_SahiplenmeTalebiOnayla - hata senaryolari ==
+Senaryo|HataNo|Mesaj
+-------|------|-----
+6.1 Olmayan talep|50010|Belirtilen sahiplenme talebi bulunamadı.
+Senaryo|HataNo|Mesaj
+-------|------|-----
+6.2 Zaten onaylanmis|50011|Bu talep zaten onaylanmış; yordam ikinci kez çalıştırılamaz.
+Senaryo|HataNo|Mesaj
+-------|------|-----
+6.3 Reddedilmis talep|50012|Reddedilmiş bir talep onaylanamaz.
+Senaryo|HataNo|Mesaj
+-------|------|-----
+6.4 Gecmis tarihli onay|50015|Onay tarihi hayvanın barınağa giriş tarihinden önce olamaz.
+Senaryo|HataNo|Mesaj
+-------|------|-----
+6.5 Kritik hayvan|50014|Sağlık durumu Kritik olan hayvan sahiplendirilemez.
+BeklemedeTalep|OnaylananTalep|SahiplendirilenHayvan|KritikHayvan|AcikKafesYerlesimi
+--------------|--------------|---------------------|------------|------------------
+12|11|11|4|29
