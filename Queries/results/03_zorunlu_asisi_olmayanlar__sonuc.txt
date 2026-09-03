@@ -1,17 +1,17 @@
-== 03_zorunlu_asisi_olmayanlar.sql ==
-
-HayvanId Ad Tur EksikZorunluAsi SaglikDurumu BarinagaGiris BarinaktakiGun
--------- -- --- --------------- ------------ ------------- --------------
-22 Yumak K�pek Kuduz Tedavi Alt�nda 2025-01-11 599
-28 Cakil K�pek Karma (DHPPi) - Kopek Sa�l�kl� 2025-03-25 526
-24 Zipzip K�pek Kuduz Tedavi Alt�nda 2025-09-18 349
-24 Zipzip K�pek Karma (DHPPi) - Kopek Tedavi Alt�nda 2025-09-18 349
-7 Minnos Kedi Kuduz Sa�l�kl� 2025-12-05 271
-3 �ansl� K�pek Karma (DHPPi) - Kopek Kritik 2026-01-20 225
-18 Findik Kedi Karma (Feline) - Kedi Kritik 2026-01-21 224
-29 Mercan K�pek Karma (DHPPi) - Kopek Sa�l�kl� 2026-02-13 201
-27 Limon K�pek Kuduz Sa�l�kl� 2026-02-26 188
-4 Duman Kedi Kuduz Tedavi Alt�nda 2026-04-08 147
-10 G�lge K�pek Karma (DHPPi) - Kopek Sa�l�kl� 2026-05-19 106
+﻿== 03_zorunlu_asisi_olmayanlar.sql ==
 
-(11 rows affected)
+HayvanId|Ad|Tur|EksikZorunluAsi|SaglikDurumu|BarinagaGiris|BarinaktakiGun
+--------|--|---|---------------|------------|-------------|--------------
+22|Yumak|Köpek|Kuduz|Tedavi Altında|2025-01-11|600
+28|Cakil|Köpek|Karma (DHPPi) - Kopek|Sağlıklı|2025-03-25|527
+24|Zipzip|Köpek|Kuduz|Tedavi Altında|2025-09-18|350
+24|Zipzip|Köpek|Karma (DHPPi) - Kopek|Tedavi Altında|2025-09-18|350
+7|Minnos|Kedi|Kuduz|Sağlıklı|2025-12-05|272
+3|Şanslı|Köpek|Karma (DHPPi) - Kopek|Kritik|2026-01-20|226
+18|Findik|Kedi|Karma (Feline) - Kedi|Kritik|2026-01-21|225
+29|Mercan|Köpek|Karma (DHPPi) - Kopek|Sağlıklı|2026-02-13|202
+27|Limon|Köpek|Kuduz|Sağlıklı|2026-02-26|189
+4|Duman|Kedi|Kuduz|Tedavi Altında|2026-04-08|148
+10|Gölge|Köpek|Karma (DHPPi) - Kopek|Sağlıklı|2026-05-19|107
+
+(11 rows affected)

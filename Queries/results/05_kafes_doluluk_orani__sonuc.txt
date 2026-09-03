@@ -1,30 +1,30 @@
-== 05_kafes_doluluk_orani.sql ==
-
-Barinak Bolum KafesNo Kapasite MevcutHayvan BosYer DolulukYuzde Durum
-------- ----- ------- -------- ------------ ------ ------------ -----
-Ankara Merkez Barinagi Kedi Evi A K-A01 2 2 0 100.0 DOLU
-Ankara Merkez Barinagi Kedi Evi A K-A02 2 2 0 100.0 DOLU
-Ankara Merkez Barinagi Kedi Evi C K-C01 3 0 3 .0 Bos
-Ankara Merkez Barinagi Kedi Evi C K-C02 3 0 3 .0 Bos
-Ankara Merkez Barinagi Kedi Evi C K-C03 2 1 1 50.0 Kismen dolu
-Ankara Merkez Barinagi Kopek Padogu A P-A01 1 1 0 100.0 DOLU
-Ankara Merkez Barinagi Kopek Padogu A P-A02 3 3 0 100.0 DOLU
-Ankara Merkez Barinagi Kopek Padogu B P-B01 2 1 1 50.0 Kismen dolu
-Ankara Merkez Barinagi Kopek Padogu B P-B02 3 0 3 .0 Bos
-Ankara Merkez Barinagi Kopek Padogu B P-B03 2 2 0 100.0 DOLU
-Ankara Merkez Barinagi Kus Kafesleri KU-01 4 4 0 100.0 DOLU
-Ankara Merkez Barinagi -- toplam --  27 16 11 59.3 Kismen dolu
-Bursa Bolge Barinagi Kedi Evi D K-D01 3 1 2 33.3 Kismen dolu
-Bursa Bolge Barinagi Kedi Evi D K-D02 2 1 1 50.0 Kismen dolu
-Bursa Bolge Barinagi Kopek Padogu C P-C01 3 2 1 66.7 Kismen dolu
-Bursa Bolge Barinagi Kopek Padogu C P-C02 2 1 1 50.0 Kismen dolu
-Bursa Bolge Barinagi Kus ve Kemirgen Odasi KE-01 3 3 0 100.0 DOLU
-Bursa Bolge Barinagi Kus ve Kemirgen Odasi KE-02 3 0 3 .0 Bos
-Bursa Bolge Barinagi Kus ve Kemirgen Odasi KU-02 4 0 4 .0 Bos
-Bursa Bolge Barinagi -- toplam --  20 8 12 40.0 Kismen dolu
-Izmir Sube Barinagi Kedi Evi B K-B01 2 2 0 100.0 DOLU
-Izmir Sube Barinagi Kucuk Memeliler T-01 3 3 0 100.0 DOLU
-Izmir Sube Barinagi -- toplam --  5 5 0 100.0 DOLU
-*** TUM BARINAKLAR *** -- toplam --  52 29 23 55.8 Kismen dolu
+﻿== 05_kafes_doluluk_orani.sql ==
 
-(24 rows affected)
+Barinak|Bolum|KafesNo|Kapasite|MevcutHayvan|BosYer|DolulukYuzde|Durum
+-------|-----|-------|--------|------------|------|------------|-----
+Ankara Merkez Barinagi|Kedi Evi A|K-A01|2|2|0|100.0|DOLU
+Ankara Merkez Barinagi|Kedi Evi A|K-A02|2|2|0|100.0|DOLU
+Ankara Merkez Barinagi|Kedi Evi C|K-C01|3|0|3|.0|Bos
+Ankara Merkez Barinagi|Kedi Evi C|K-C02|3|0|3|.0|Bos
+Ankara Merkez Barinagi|Kedi Evi C|K-C03|2|1|1|50.0|Kismen dolu
+Ankara Merkez Barinagi|Kopek Padogu A|P-A01|1|1|0|100.0|DOLU
+Ankara Merkez Barinagi|Kopek Padogu A|P-A02|3|3|0|100.0|DOLU
+Ankara Merkez Barinagi|Kopek Padogu B|P-B01|2|1|1|50.0|Kismen dolu
+Ankara Merkez Barinagi|Kopek Padogu B|P-B02|3|0|3|.0|Bos
+Ankara Merkez Barinagi|Kopek Padogu B|P-B03|2|2|0|100.0|DOLU
+Ankara Merkez Barinagi|Kus Kafesleri|KU-01|4|4|0|100.0|DOLU
+Ankara Merkez Barinagi|-- toplam --||27|16|11|59.3|Kismen dolu
+Bursa Bolge Barinagi|Kedi Evi D|K-D01|3|1|2|33.3|Kismen dolu
+Bursa Bolge Barinagi|Kedi Evi D|K-D02|2|1|1|50.0|Kismen dolu
+Bursa Bolge Barinagi|Kopek Padogu C|P-C01|3|2|1|66.7|Kismen dolu
+Bursa Bolge Barinagi|Kopek Padogu C|P-C02|2|1|1|50.0|Kismen dolu
+Bursa Bolge Barinagi|Kus ve Kemirgen Odasi|KE-01|3|3|0|100.0|DOLU
+Bursa Bolge Barinagi|Kus ve Kemirgen Odasi|KE-02|3|0|3|.0|Bos
+Bursa Bolge Barinagi|Kus ve Kemirgen Odasi|KU-02|4|0|4|.0|Bos
+Bursa Bolge Barinagi|-- toplam --||20|8|12|40.0|Kismen dolu
+Izmir Sube Barinagi|Kedi Evi B|K-B01|2|2|0|100.0|DOLU
+Izmir Sube Barinagi|Kucuk Memeliler|T-01|3|3|0|100.0|DOLU
+Izmir Sube Barinagi|-- toplam --||5|5|0|100.0|DOLU
+*** TUM BARINAKLAR ***|-- toplam --||52|29|23|55.8|Kismen dolu
+
+(24 rows affected)

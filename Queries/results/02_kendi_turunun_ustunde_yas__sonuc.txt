@@ -1,25 +1,25 @@
-== 02_kendi_turunun_ustunde_yas.sql ==
-
-HayvanId Ad Tur Irk Yas TurOrtalamaYas OrtalamadanFark SaglikDurumu
--------- -- --- --- --- -------------- --------------- ------------
-12 Zeytin Kedi British Shorthair 14 6.38 7.62 Sa�l�kl�
-19 Mavis Kedi Tekir 14 6.38 7.62 Sa�l�kl�
-14 Tarcin Kedi Tekir 11 6.38 4.62 Sa�l�kl�
-16 Komur Kedi Ankara Kedisi 9 6.38 2.62 Tedavi Alt�nda
-17 Seker Kedi Ankara Kedisi 8 6.38 1.62 Sa�l�kl�
-20 Pasa Kedi British Shorthair 7 6.38 .62 Sa�l�kl�
-15 Badem Kedi Tekir 7 6.38 .62 Sa�l�kl�
-40 Yildiz Kemirgen Suriye Hamsteri 2 1.00 1.00 Sa�l�kl�
-27 Limon K�pek Jack Russell Terrier 13 6.33 6.67 Sa�l�kl�
-30 Toprak K�pek Labrador Retriever 11 6.33 4.67 Sa�l�kl�
-21 Leblebi K�pek Sivas Kangal� 11 6.33 4.67 Tedavi Alt�nda
-25 Nar K�pek Beagle 11 6.33 4.67 Sa�l�kl�
-29 Mercan K�pek Pomeranian 10 6.33 3.67 Sa�l�kl�
-24 Zipzip K�pek Labrador Retriever 7 6.33 .67 Tedavi Alt�nda
-26 Kestane K�pek Beagle 7 6.33 .67 Sa�l�kl�
-33 Kar Ku� Afrika Grisi Papa�an 8 4.17 3.83 Kritik
-9 Kivi Ku� Afrika Grisi Papa�an 6 4.17 1.83 Sa�l�kl�
-36 Cikolata Tav�an Holland Lop 8 4.25 3.75 Sa�l�kl�
-37 Misir Tav�an Hollanda Cucesi 6 4.25 1.75 Sa�l�kl�
+﻿== 02_kendi_turunun_ustunde_yas.sql ==
 
-(19 rows affected)
+HayvanId|Ad|Tur|Irk|Yas|TurOrtalamaYas|OrtalamadanFark|SaglikDurumu
+--------|--|---|---|---|--------------|---------------|------------
+12|Zeytin|Kedi|British Shorthair|14|6.38|7.62|Sağlıklı
+19|Mavis|Kedi|Tekir|14|6.38|7.62|Sağlıklı
+14|Tarcin|Kedi|Tekir|11|6.38|4.62|Sağlıklı
+16|Komur|Kedi|Ankara Kedisi|9|6.38|2.62|Tedavi Altında
+17|Seker|Kedi|Ankara Kedisi|8|6.38|1.62|Sağlıklı
+20|Pasa|Kedi|British Shorthair|7|6.38|.62|Sağlıklı
+15|Badem|Kedi|Tekir|7|6.38|.62|Sağlıklı
+40|Yildiz|Kemirgen|Suriye Hamsteri|2|1.00|1.00|Sağlıklı
+27|Limon|Köpek|Jack Russell Terrier|13|6.33|6.67|Sağlıklı
+30|Toprak|Köpek|Labrador Retriever|11|6.33|4.67|Sağlıklı
+21|Leblebi|Köpek|Sivas Kangalı|11|6.33|4.67|Tedavi Altında
+25|Nar|Köpek|Beagle|11|6.33|4.67|Sağlıklı
+29|Mercan|Köpek|Pomeranian|10|6.33|3.67|Sağlıklı
+24|Zipzip|Köpek|Labrador Retriever|7|6.33|.67|Tedavi Altında
+26|Kestane|Köpek|Beagle|7|6.33|.67|Sağlıklı
+33|Kar|Kuş|Afrika Grisi Papağan|8|4.17|3.83|Kritik
+9|Kivi|Kuş|Afrika Grisi Papağan|6|4.17|1.83|Sağlıklı
+36|Cikolata|Tavşan|Holland Lop|8|4.25|3.75|Sağlıklı
+37|Misir|Tavşan|Hollanda Cucesi|6|4.25|1.75|Sağlıklı
+
+(19 rows affected)

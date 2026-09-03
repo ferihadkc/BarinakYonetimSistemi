@@ -1,9 +1,9 @@
-== 06_veteriner_performans_analizi.sql ==
-
-Veteriner Uzmanlik Pozisyon ToplamTedavi TedaviEdilenHayvan DevamEdenTedavi OrtalamaMaliyet ToplamMaliyet YaptigiAsi SonrasindaSahiplendirilen SahiplendirilmeOraniYuzde IsYukuKategorisi
---------- -------- -------- ------------ ------------------ --------------- --------------- ------------- ---------- ------------------------- ------------------------- ----------------
-Dr. Ayse Korkmaz Kucuk Hayvan Cerrahisi Bas Veteriner Hekim 6 6 4 3501.52 21009.13 35 2 33.3 Yuksek is yuku
-Dr. Emre Sahin Ic Hastaliklari Veteriner Hekim 5 5 4 2315.37 11576.83 30 1 20.0 Orta is yuku
-Dr. Irem Yalcin Kus ve Egzotik Hayvanlar Veteriner Hekim 4 4 3 1702.99 6811.94 26 2 50.0 Orta is yuku
+﻿== 06_veteriner_performans_analizi.sql ==
 
-(3 rows affected)
+Veteriner|Uzmanlik|Pozisyon|ToplamTedavi|TedaviEdilenHayvan|DevamEdenTedavi|OrtalamaMaliyet|ToplamMaliyet|YaptigiAsi|SonrasindaSahiplendirilen|SahiplendirilmeOraniYuzde|IsYukuKategorisi
+---------|--------|--------|------------|------------------|---------------|---------------|-------------|----------|-------------------------|-------------------------|----------------
+Dr. Ayse Korkmaz|Kucuk Hayvan Cerrahisi|Bas Veteriner Hekim|6|6|4|3501.52|21009.13|35|2|33.3|Yuksek is yuku
+Dr. Emre Sahin|Ic Hastaliklari|Veteriner Hekim|5|5|4|2315.37|11576.83|30|1|20.0|Orta is yuku
+Dr. Irem Yalcin|Kus ve Egzotik Hayvanlar|Veteriner Hekim|4|4|3|1702.99|6811.94|26|2|50.0|Orta is yuku
+
+(3 rows affected)

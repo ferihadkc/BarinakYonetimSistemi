@@ -1,20 +1,20 @@
-== 04_tur_icinde_bekleme_siralamasi.sql ==
-
-Tur TurIciSira Ad Irk BarinagaGiris BekleyenGun TurOrtBeklemeGun TurdekiBekleyen GenelSira SaglikDurumu
---- ---------- -- --- ------------- ----------- ---------------- --------------- --------- ------------
-Kedi 1 Pamuk Van Kedisi 2025-03-14 537 367.7 9 5 Sa�l�kl�
-Kedi 2 Mavis Tekir 2025-03-18 533 367.7 9 6 Sa�l�kl�
-Kedi 3 Zeytin British Shorthair 2025-05-18 472 367.7 9 9 Sa�l�kl�
-Kemirgen 1 Kivircik Suriye Hamsteri 2025-05-01 489 424.5 2 8 Sa�l�kl�
-Kemirgen 2 Yildiz Suriye Hamsteri 2025-09-07 360 424.5 2 14 Sa�l�kl�
-K�pek 1 Karaba� Sivas Kangal� 2024-11-02 669 369.7 10 1 Sa�l�kl�
-K�pek 2 Yumak Golden Retriever 2025-01-11 599 369.7 10 3 Tedavi Alt�nda
-K�pek 3 Cakil Pomeranian 2025-03-25 526 369.7 10 7 Sa�l�kl�
-Ku� 1 Ruzgar Kanarya 2024-11-05 666 235.8 4 2 Sa�l�kl�
-Ku� 2 Kivi Afrika Grisi Papa�an 2026-03-30 156 235.8 4 24 Sa�l�kl�
-Ku� 3 Kar Afrika Grisi Papa�an 2026-06-18 76 235.8 4 27 Kritik
-Tav�an 1 Cikolata Holland Lop 2025-02-02 577 264.0 4 4 Sa�l�kl�
-Tav�an 2 Misir Hollanda Cucesi 2025-12-30 246 264.0 4 18 Sa�l�kl�
-Tav�an 3 Tav�an B�l�l Holland Lop 2026-02-17 197 264.0 4 22 Sa�l�kl�
+﻿== 04_tur_icinde_bekleme_siralamasi.sql ==
 
-(14 rows affected)
+Tur|TurIciSira|Ad|Irk|BarinagaGiris|BekleyenGun|TurOrtBeklemeGun|TurdekiBekleyen|GenelSira|SaglikDurumu
+---|----------|--|---|-------------|-----------|----------------|---------------|---------|------------
+Kedi|1|Pamuk|Van Kedisi|2025-03-14|538|368.7|9|5|Sağlıklı
+Kedi|2|Mavis|Tekir|2025-03-18|534|368.7|9|6|Sağlıklı
+Kedi|3|Zeytin|British Shorthair|2025-05-18|473|368.7|9|9|Sağlıklı
+Kemirgen|1|Kivircik|Suriye Hamsteri|2025-05-01|490|425.5|2|8|Sağlıklı
+Kemirgen|2|Yildiz|Suriye Hamsteri|2025-09-07|361|425.5|2|14|Sağlıklı
+Köpek|1|Karabaş|Sivas Kangalı|2024-11-02|670|370.7|10|1|Sağlıklı
+Köpek|2|Yumak|Golden Retriever|2025-01-11|600|370.7|10|3|Tedavi Altında
+Köpek|3|Cakil|Pomeranian|2025-03-25|527|370.7|10|7|Sağlıklı
+Kuş|1|Ruzgar|Kanarya|2024-11-05|667|236.8|4|2|Sağlıklı
+Kuş|2|Kivi|Afrika Grisi Papağan|2026-03-30|157|236.8|4|24|Sağlıklı
+Kuş|3|Kar|Afrika Grisi Papağan|2026-06-18|77|236.8|4|27|Kritik
+Tavşan|1|Cikolata|Holland Lop|2025-02-02|578|265.0|4|4|Sağlıklı
+Tavşan|2|Misir|Hollanda Cucesi|2025-12-30|247|265.0|4|18|Sağlıklı
+Tavşan|3|Tavşan Bülül|Holland Lop|2026-02-17|198|265.0|4|22|Sağlıklı
+
+(14 rows affected)

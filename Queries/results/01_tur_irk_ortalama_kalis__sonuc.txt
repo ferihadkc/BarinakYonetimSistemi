@@ -1,11 +1,11 @@
-== 01_tur_irk_ortalama_kalis.sql ==
-
-Tur Irk HayvanSayisi OrtalamaKalisGun EnUzunKalisGun Sahiplendirilen TedaviGerektiren
---- --- ------------ ---------------- -------------- --------------- ----------------
-K�pek Golden Retriever 3 427 599 0 2
-Kedi Tekir 3 385 533 1 0
-Kedi Van Kedisi 3 360 537 0 2
-K�pek Labrador Retriever 3 265 349 1 1
-Kedi British Shorthair 3 248 472 1 1
+﻿== 01_tur_irk_ortalama_kalis.sql ==
 
-(5 rows affected)
+Tur|Irk|HayvanSayisi|OrtalamaKalisGun|EnUzunKalisGun|Sahiplendirilen|TedaviGerektiren
+---|---|------------|----------------|--------------|---------------|----------------
+Köpek|Golden Retriever|3|428|600|0|2
+Kedi|Tekir|3|386|534|1|0
+Kedi|Van Kedisi|3|361|538|0|2
+Köpek|Labrador Retriever|3|265|350|1|1
+Kedi|British Shorthair|3|248|473|1|1
+
+(5 rows affected)
